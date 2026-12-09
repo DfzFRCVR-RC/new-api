@@ -182,6 +182,10 @@ type SubscriptionPlan struct {
 	CreemProductId        string `json:"creem_product_id" gorm:"type:varchar(128);default:''"`
 	WaffoPancakeProductId string `json:"waffo_pancake_product_id" gorm:"type:varchar(128);default:''"`
 
+	// 是否允许用户自行购买（空 = true）。关掉后套餐仍然展示，但用户无法下单，
+	// 只能由管理员手动发放，用于"仅内部发放"的套餐。
+	AllowPurchase *bool `json:"allow_purchase"`
+
 	// Max purchases per user (0 = unlimited)
 	MaxPurchasePerUser int `json:"max_purchase_per_user" gorm:"type:int;default:0"`
 
@@ -215,6 +219,9 @@ func (p *SubscriptionPlan) BeforeUpdate(tx *gorm.DB) error {
 }
 
 func (p *SubscriptionPlan) NormalizeDefaults() {
+	if p.AllowPurchase == nil {
+		p.AllowPurchase = common.GetPointer(true)
+	}
 	if p.AllowBalancePay == nil {
 		p.AllowBalancePay = common.GetPointer(true)
 	}
@@ -785,6 +792,9 @@ func PurchaseSubscriptionWithBalance(userId int, planId int) error {
 		}
 		if !plan.Enabled {
 			return common.NewMessage("Subscription plan is not enabled")
+		}
+		if plan.AllowPurchase != nil && !*plan.AllowPurchase {
+			return common.NewMessage("This plan cannot be purchased directly, please contact the administrator")
 		}
 		if plan.PriceAmount < 0 {
 			return common.NewMessage("Price cannot be negative")

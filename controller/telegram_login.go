@@ -101,7 +101,7 @@ func TelegramBotLoginStart(c *gin.Context) {
 		return
 	}
 	if err := bot.SendToChat(link.TelegramId, fmt.Sprintf(
-		"<b>登录验证码</b>\n<code>%s</code>\n5 分钟内有效。如非本人操作请忽略。",
+		"<b>登录验证码</b>\n<tg-spoiler><code>%s</code></tg-spoiler>\n点击验证码可显示，5 分钟内有效。如非本人操作请忽略。",
 		code,
 	)); err != nil {
 		common.ApiErrorT(c, "验证码发送失败")

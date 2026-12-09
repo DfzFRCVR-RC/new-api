@@ -11,14 +11,15 @@ import (
 
 	"github.com/QuantumNous/new-api/common"
 	"github.com/QuantumNous/new-api/model"
+	"github.com/QuantumNous/new-api/service/telegrambot"
 	"github.com/QuantumNous/new-api/setting/system_setting"
 	"github.com/gin-gonic/gin"
 )
 
 // 简易限流器：key -> 上次发送时间
 var usernameNotifyLimiter = &simpleRateLimiter{
-	last:  make(map[string]time.Time),
-	ttl:   24 * time.Hour,
+	last: make(map[string]time.Time),
+	ttl:  24 * time.Hour,
 }
 
 type simpleRateLimiter struct {
@@ -162,13 +163,13 @@ func GetMyUsernameRequest(c *gin.Context) {
 	}
 
 	common.ApiSuccess(c, gin.H{
-		"pending":              pendingId > 0,
-		"pending_id":           pendingId,
-		"pending_new_name":     pendingNewName,
-		"allow_user_apply":     cfg.AllowUserApply,
-		"allow_user_withdraw":  cfg.AllowUserWithdraw,
-		"min_length":           cfg.MinLength,
-		"max_length":           cfg.MaxLength,
+		"pending":             pendingId > 0,
+		"pending_id":          pendingId,
+		"pending_new_name":    pendingNewName,
+		"allow_user_apply":    cfg.AllowUserApply,
+		"allow_user_withdraw": cfg.AllowUserWithdraw,
+		"min_length":          cfg.MinLength,
+		"max_length":          cfg.MaxLength,
 	})
 }
 
@@ -239,27 +240,26 @@ func ReviewUsernameRequest(c *gin.Context) {
 		return
 	}
 
-	// 通知用户（邮件）—— 受开关与限流保护
+	// 通知用户（Telegram 机器人）—— 受开关与限流保护
 	if cfg := system_setting.GetUsernameSettings(); cfg.NotifyOnReview {
-		if target, err := model.GetUserById(row.UserId, false); err == nil && target.Email != "" {
-			// 限流：同一用户 24 小时内最多 1 封审批邮件
-			if usernameNotifyLimiter.Allow(fmt.Sprintf("user:%d", row.UserId)) {
-				go func() {
-					var subject, body string
-					if row.Status == model.UsernameRequestApproved {
-						subject = "用户名修改申请已通过"
-						body = "你好 " + target.Username + "：\n\n你申请将用户名改为「" + row.NewUsername + "」已通过，现在已生效。\n\n如非本人操作，请立即联系管理员。"
-					} else {
-						subject = "用户名修改申请被拒绝"
-						body = "你好 " + target.Username + "：\n\n你申请将用户名改为「" + row.NewUsername + "」被拒绝。\n"
-						if row.ReviewNote != "" {
-							body += "\n拒绝理由：" + row.ReviewNote + "\n"
-						}
-						body += "\n如有疑问请联系管理员。"
+		// 限流：同一用户 24 小时内最多 1 条
+		if usernameNotifyLimiter.Allow(fmt.Sprintf("user:%d", row.UserId)) {
+			go func() {
+				link, err := model.GetTelegramBotLinkByUserId(row.UserId)
+				if err != nil || link == nil {
+					return
+				}
+				var text string
+				if row.Status == model.UsernameRequestApproved {
+					text = "<b>用户名修改申请已通过</b>\n新用户名：<code>" + row.NewUsername + "</code>\n如非本人操作，请立即联系管理员。"
+				} else {
+					text = "<b>用户名修改申请被拒绝</b>\n申请名称：<code>" + row.NewUsername + "</code>"
+					if row.ReviewNote != "" {
+						text += "\n拒绝理由：" + row.ReviewNote
 					}
-					_ = common.SendEmail(subject, target.Email, body)
-				}()
-			}
+				}
+				_ = telegrambot.Get().SendToChat(link.TelegramId, text)
+			}()
 		}
 	}
 

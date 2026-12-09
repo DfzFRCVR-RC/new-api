@@ -10,6 +10,7 @@ import (
 	"github.com/QuantumNous/new-api/common"
 	"github.com/QuantumNous/new-api/model"
 	"github.com/QuantumNous/new-api/relaykit/dto"
+	"github.com/QuantumNous/new-api/service/telegrambot"
 	"github.com/QuantumNous/new-api/setting/system_setting"
 )
 
@@ -118,8 +119,27 @@ func NotifyUser(userId int, userEmail string, userSetting dto.UserSetting, data 
 			return nil
 		}
 		return sendGotifyNotify(gotifyUrl, gotifyToken, userSetting.GotifyPriority, data)
+	case dto.NotifyTypeTelegram:
+		// 查用户绑定的 Telegram 机器人
+		link, err := model.GetTelegramBotLinkByUserId(userId)
+		if err != nil || link == nil {
+			common.SysLog(common.LogText("user %d has no telegram binding, skip sending telegram", userId))
+			return nil
+		}
+		return sendTelegramNotify(link.TelegramId, data)
 	}
 	return nil
+}
+
+// sendTelegramNotify 通过机器人发送通知
+func sendTelegramNotify(chatId int64, data dto.Notify) error {
+	// 处理占位符
+	content := data.Content
+	for _, value := range data.Values {
+		content = strings.Replace(content, dto.ContentValueParam, fmt.Sprintf("%v", value), 1)
+	}
+	text := "<b>" + data.Title + "</b>\n" + content
+	return telegrambot.Get().SendToChat(chatId, text)
 }
 
 func sendEmailNotify(userEmail string, data dto.Notify) error {

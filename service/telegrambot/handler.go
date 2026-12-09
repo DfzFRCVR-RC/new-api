@@ -197,6 +197,12 @@ func (b *Bot) doBind(chatId int64, tgId int64, from *User, code string) {
 		return
 	}
 
+	// 先检查这个 Telegram 账号有没有被别人绑走（避免白白消耗验证码）
+	if exist, _ := model.GetTelegramBotLinkByTelegramId(tgId); exist != nil {
+		b.reply(chatId, "这个 Telegram 账号已经被其他账号绑定了。\n如果你想把它换到当前账号，请联系管理员先解绑。")
+		return
+	}
+
 	row, err := model.ConsumeTelegramLoginCode(code)
 	if err != nil {
 		b.reply(chatId, "验证码无效或已过期，请重新获取。")
@@ -205,7 +211,7 @@ func (b *Bot) doBind(chatId int64, tgId int64, from *User, code string) {
 
 	// 检查该用户是否已绑定其他 TG
 	if exist, _ := model.GetTelegramBotLinkByUserId(row.UserId); exist != nil {
-		b.reply(chatId, "该账号已绑定其他 Telegram，请先在网页端解绑。")
+		b.reply(chatId, "这个账号已经绑定了别的 Telegram。\n如需换绑，请先到网页端「个人设置」里解绑，或者联系管理员。")
 		return
 	}
 
@@ -216,7 +222,12 @@ func (b *Bot) doBind(chatId int64, tgId int64, from *User, code string) {
 		FirstName:  from.FirstName,
 	}
 	if err := model.UpsertTelegramBotLink(link); err != nil {
-		b.reply(chatId, "绑定失败，请稍后再试。")
+		// 唯一索引兜底：并发情况下可能刚好被别人抢先绑了
+		if exist, _ := model.GetTelegramBotLinkByTelegramId(tgId); exist != nil {
+			b.reply(chatId, "这个 Telegram 账号已经被其他账号绑定了。\n如果你想把它换到当前账号，请联系管理员先解绑。")
+			return
+		}
+		b.reply(chatId, "绑定失败了，稍等一下再试一次。\n如果一直失败，请联系管理员。")
 		return
 	}
 
@@ -302,11 +313,17 @@ func (b *Bot) handleSessionInput(ctx context.Context, chatId int64, tgId int64, 
 
 		name, _ := payload["name"].(string)
 		quota := 0
-		if v, ok := payload["quota"].(float64); ok { quota = int(v) }
+		if v, ok := payload["quota"].(float64); ok {
+			quota = int(v)
+		}
 		quotaText := "无限"
-		if quota > 0 { quotaText = formatQuotaShort(float64(quota)) }
+		if quota > 0 {
+			quotaText = formatQuotaShort(float64(quota))
+		}
 		daysText := "永不过期"
-		if days > 0 { daysText = fmt.Sprintf("%d 天", days) }
+		if days > 0 {
+			daysText = fmt.Sprintf("%d 天", days)
+		}
 
 		b.reply(chatId, fmt.Sprintf(
 			"<b>确认创建</b>\n名称：%s\n额度：%s\n有效期：%s\n发送 /confirm 确认，/cancel 取消。",

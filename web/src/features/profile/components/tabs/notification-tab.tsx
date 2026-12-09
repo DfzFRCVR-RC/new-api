@@ -16,7 +16,7 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-import { Bell, Loader2, Mail, Server, Webhook } from 'lucide-react'
+import { Bell, Loader2, Mail, Send, Server, Webhook } from 'lucide-react'
 import { useState, useEffect, useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
@@ -32,6 +32,7 @@ import {
   SettingsControlGroup,
   SettingsSwitchField,
 } from '@/features/system-settings/components/settings-form-layout'
+import { api } from '@/lib/api'
 import { getCurrencyDisplay, getCurrencyLabel } from '@/lib/currency'
 import {
   formatQuota,
@@ -51,6 +52,7 @@ const NOTIFICATION_ICONS: Record<NotifyType, typeof Mail> = {
   webhook: Webhook,
   bark: Bell,
   gotify: Server,
+  telegram: Send,
 }
 
 // ============================================================================
@@ -64,6 +66,8 @@ interface NotificationTabProps {
   quotaRemindEnabled: boolean
   /** The site default reminder threshold, in quota units */
   quotaRemindThreshold: number
+  /** 未绑定 Telegram 时点「Telegram」通知方式，跳去绑定区 */
+  onRequestTelegramBind?: () => void
 }
 
 export function NotificationTab({
@@ -71,6 +75,7 @@ export function NotificationTab({
   onUpdate,
   quotaRemindEnabled,
   quotaRemindThreshold,
+  onRequestTelegramBind,
 }: NotificationTabProps) {
   const { t } = useTranslation()
   const role = profile?.role ?? 0
@@ -78,6 +83,33 @@ export function NotificationTab({
   const [loading, setLoading] = useState(false)
   const [settings, setSettings] = useState(() => normalizeUserSettings())
   const [thresholdInput, setThresholdInput] = useState('')
+  // Telegram 机器人：是否可用、当前账号是否已绑定
+  const [tgEnabled, setTgEnabled] = useState(false)
+  const [tgBound, setTgBound] = useState(false)
+
+  useEffect(() => {
+    let alive = true
+    void (async () => {
+      try {
+        const res = await api.get('/api/user/telegram/bind/status', {
+          skipErrorHandler: true,
+        })
+        const st = (res.data as { data?: { enabled?: boolean; bound?: boolean } })
+          ?.data
+        if (!alive) return
+        setTgEnabled(!!st?.enabled)
+        setTgBound(!!st?.bound)
+      } catch {
+        if (alive) {
+          setTgEnabled(false)
+          setTgBound(false)
+        }
+      }
+    })()
+    return () => {
+      alive = false
+    }
+  }, [])
 
   // Update form field helper
   const updateField = useCallback(
@@ -122,6 +154,9 @@ export function NotificationTab({
     }
   }
 
+  const visibleMethods = NOTIFICATION_METHODS.filter(
+    (method) => method.value !== 'telegram' || tgEnabled
+  )
   const notifyType = settings.notify_type
   // Switches the user never chose: reminders stay on, and root alone gets
   // channel notifications.
@@ -147,17 +182,47 @@ export function NotificationTab({
               value={[notifyType]}
               onValueChange={(value) => {
                 const nextValue = value.find((item) => item !== notifyType)
-                if (nextValue) {
-                  updateField('notify_type', nextValue as NotifyType)
+                if (!nextValue) return
+                // 选 Telegram：先查一次实时绑定状态，没绑就带去绑定
+                if (nextValue === 'telegram') {
+                  void (async () => {
+                    let bound = tgBound
+                    try {
+                      const res = await api.get(
+                        '/api/user/telegram/bind/status',
+                        { skipErrorHandler: true }
+                      )
+                      bound = !!(
+                        res.data as { data?: { bound?: boolean } }
+                      )?.data?.bound
+                      setTgBound(bound)
+                    } catch {
+                      bound = false
+                    }
+                    if (!bound) {
+                      toast.info(
+                        t(
+                          '请先在上面「Telegram 机器人」里完成绑定，绑定后就能选这个方式了'
+                        )
+                      )
+                      onRequestTelegramBind?.()
+                      return
+                    }
+                    updateField('notify_type', 'telegram')
+                  })()
+                  return
                 }
+                updateField('notify_type', nextValue as NotifyType)
               }}
               aria-label={t('Notification Method')}
               variant='outline'
               size='lg'
               spacing={2}
-              className='grid w-full grid-cols-2 gap-2 sm:grid-cols-4 sm:gap-3'
+              className={`grid w-full grid-cols-2 gap-2 sm:gap-3 ${
+                visibleMethods.length >= 5 ? 'sm:grid-cols-5' : 'sm:grid-cols-4'
+              }`}
             >
-              {NOTIFICATION_METHODS.map((method) => {
+              {visibleMethods.map((method) => {
                 const Icon = NOTIFICATION_ICONS[method.value]
                 return (
                   <ToggleGroupItem
@@ -237,6 +302,31 @@ export function NotificationTab({
               <p className='text-muted-foreground text-xs'>
                 {t('Template variables:')} {'{{title}}'}, {'{{content}}'}
               </p>
+            </div>
+          )}
+
+          {/* Telegram Settings */}
+          {notifyType === 'telegram' && (
+            <div className='space-y-1.5'>
+              {tgBound ? (
+                <p className='text-muted-foreground text-xs'>
+                  {t('通知会直接发到已绑定的 Telegram 机器人对话里。')}
+                </p>
+              ) : (
+                <div className='space-y-2'>
+                  <p className='text-muted-foreground text-xs'>
+                    {t('还没有绑定 Telegram 机器人，绑定后才能接收通知。')}
+                  </p>
+                  <Button
+                    type='button'
+                    size='sm'
+                    variant='outline'
+                    onClick={() => onRequestTelegramBind?.()}
+                  >
+                    {t('去绑定')}
+                  </Button>
+                </div>
+              )}
             </div>
           )}
 

@@ -1,7 +1,6 @@
 package controller
 
 import (
-	"unicode/utf8"
 	"errors"
 	"fmt"
 	"net/http"
@@ -9,6 +8,7 @@ import (
 	"strconv"
 	"strings"
 	"sync"
+	"unicode/utf8"
 
 	"github.com/QuantumNous/new-api/common"
 	"github.com/QuantumNous/new-api/i18n"
@@ -1407,9 +1407,17 @@ func UpdateUserSetting(c *gin.Context) {
 	}
 
 	// 验证预警类型
-	if req.QuotaWarningType != dto.NotifyTypeEmail && req.QuotaWarningType != dto.NotifyTypeWebhook && req.QuotaWarningType != dto.NotifyTypeBark && req.QuotaWarningType != dto.NotifyTypeGotify {
+	if req.QuotaWarningType != dto.NotifyTypeEmail && req.QuotaWarningType != dto.NotifyTypeWebhook && req.QuotaWarningType != dto.NotifyTypeBark && req.QuotaWarningType != dto.NotifyTypeGotify && req.QuotaWarningType != dto.NotifyTypeTelegram {
 		common.ApiErrorT(c, "Invalid warning type")
 		return
+	}
+
+	// Telegram 通知必须已经绑定机器人，否则通知发不出去
+	if req.QuotaWarningType == dto.NotifyTypeTelegram {
+		if link, err := model.GetTelegramBotLinkByUserId(c.GetInt("id")); err != nil || link == nil {
+			common.ApiErrorT(c, "请先绑定 Telegram 机器人再选择这个通知方式")
+			return
+		}
 	}
 
 	// 验证预警阈值，0 表示使用系统默认阈值

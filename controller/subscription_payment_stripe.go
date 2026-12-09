@@ -40,6 +40,10 @@ func SubscriptionRequestStripePay(c *gin.Context) {
 		common.ApiErrorT(c, "Subscription plan is not enabled")
 		return
 	}
+	if plan.AllowPurchase != nil && !*plan.AllowPurchase {
+		common.ApiErrorT(c, "该套餐不开放直接购买，请联系管理员开通")
+		return
+	}
 	if plan.StripePriceId == "" {
 		common.ApiErrorT(c, "StripePriceId is not configured for this plan")
 		return

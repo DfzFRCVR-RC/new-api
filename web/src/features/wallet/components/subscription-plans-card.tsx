@@ -599,7 +599,18 @@ export function SubscriptionPlansCard({
 
                     <Separator className='mb-3' />
 
-                    {reached ? (
+                    {plan.allow_purchase === false ? (
+                      <Tooltip>
+                        <TooltipTrigger render={<div />}>
+                          <Button variant='outline' className='w-full' disabled>
+                            {t('Not Open for Purchase')}
+                          </Button>
+                        </TooltipTrigger>
+                        <TooltipContent>
+                          {t('该套餐不开放直接购买，请联系管理员开通')}
+                        </TooltipContent>
+                      </Tooltip>
+                    ) : reached ? (
                       <Tooltip>
                         <TooltipTrigger render={<div />}>
                           <Button variant='outline' className='w-full' disabled>

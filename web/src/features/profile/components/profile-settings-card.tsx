@@ -17,6 +17,7 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 For commercial licensing, please contact support@quantumnous.com
 */
 import { Settings } from 'lucide-react'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { Card, CardContent, CardHeader } from '@/components/ui/card'
@@ -51,6 +52,8 @@ export function ProfileSettingsCard({
   quotaRemindThreshold,
 }: ProfileSettingsCardProps) {
   const { t } = useTranslation()
+  // 通知方式里点 Telegram（未绑定）时，自动展开绑定区
+  const [tgSectionOpen, setTgSectionOpen] = useState(false)
 
   if (loading) {
     return (
@@ -85,7 +88,12 @@ export function ProfileSettingsCard({
       <CollapsibleSection title={t('用户名')} description={t('登录用名称，需提交申请')}>
         <UsernameApplyCard username={profile?.username} />
       </CollapsibleSection>
-      <CollapsibleSection title={t('Telegram 机器人')} description={t('绑定后可在机器人里操作账号')}>
+      <CollapsibleSection
+        title={t('Telegram 机器人')}
+        description={t('绑定后可在机器人里操作账号')}
+        open={tgSectionOpen}
+        onOpenChange={setTgSectionOpen}
+      >
         <TelegramBindCard />
       </CollapsibleSection>
       <div className='px-3 pt-4 pb-4 sm:px-5 sm:pt-5 sm:pb-5'>
@@ -94,6 +102,7 @@ export function ProfileSettingsCard({
           onUpdate={onProfileUpdate}
           quotaRemindEnabled={quotaRemindEnabled}
           quotaRemindThreshold={quotaRemindThreshold}
+          onRequestTelegramBind={() => setTgSectionOpen(true)}
         />
       </div>
     </TitledCard>

@@ -42,6 +42,10 @@ func SubscriptionRequestEpay(c *gin.Context) {
 		common.ApiErrorT(c, "Subscription plan is not enabled")
 		return
 	}
+	if plan.AllowPurchase != nil && !*plan.AllowPurchase {
+		common.ApiErrorT(c, "该套餐不开放直接购买，请联系管理员开通")
+		return
+	}
 	if plan.PriceAmount < 0.01 {
 		common.ApiErrorT(c, "Plan amount is too low")
 		return
