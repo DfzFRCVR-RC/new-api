@@ -67,6 +67,28 @@ func (b *Bot) handleMessage(ctx context.Context, msg *Message) {
 	case "cancel":
 		model.ClearTelegramBotSession(chatId)
 		b.reply(chatId, "已取消当前操作。")
+	case "keys":
+		b.requireBound(chatId, bound, func() { b.cmdKeys(chatId, link.UserId) })
+	case "newkey":
+		b.requireBound(chatId, bound, func() { b.cmdNewKey(chatId, link.UserId) })
+	case "copy":
+		b.requireBound(chatId, bound, func() { b.cmdCopy(chatId, link.UserId, args) })
+	case "enable":
+		b.requireBound(chatId, bound, func() { b.cmdEnable(chatId, link.UserId, args) })
+	case "disable":
+		b.requireBound(chatId, bound, func() { b.cmdDisable(chatId, link.UserId, args) })
+	case "delkey":
+		b.requireBound(chatId, bound, func() { b.cmdDelKey(chatId, link.UserId, args) })
+	case "quota":
+		b.requireBound(chatId, bound, func() { b.cmdQuota(chatId, link.UserId) })
+	case "usage":
+		b.requireBound(chatId, bound, func() { b.cmdUsage(chatId, link.UserId) })
+	case "models":
+		b.cmdModels(chatId)
+	case "checkin":
+		b.requireBound(chatId, bound, func() { b.cmdCheckin(chatId, link.UserId) })
+	case "redeem":
+		b.requireBound(chatId, bound, func() { b.cmdRedeem(chatId, link.UserId, args) })
 	default:
 		if !bound {
 			b.reply(chatId, "请先使用 /bind 绑定账号。")
@@ -230,4 +252,13 @@ func (b *Bot) handleSessionInput(ctx context.Context, chatId int64, tgId int64, 
 	}
 	// 第 1 期不做交互式流程
 	b.reply(chatId, "发送 /help 查看可用命令。")
+}
+
+// requireBound 已绑定才执行
+func (b *Bot) requireBound(chatId int64, bound bool, fn func()) {
+	if !bound {
+		b.reply(chatId, "请先使用 /bind 绑定账号。")
+		return
+	}
+	fn()
 }

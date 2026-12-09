@@ -151,14 +151,14 @@ export function TelegramBindCard() {
               <span className='font-mono text-4xl font-bold tracking-[0.3em]'>{code}</span>
             </div>
             <div className='space-y-1.5 text-xs text-muted-foreground'>
-              <p>{t('有效期 {{n}} 秒', { n: Math.floor(expiresIn / 60) })}</p>
+              <p>{t('有效期 {{n}} 分钟', { n: Math.max(1, Math.floor(expiresIn / 60)) })}</p>
               {status.bot_name ? (
                 <p>
                   {t('打开 Telegram 搜索')}{' '}
                   <span className='font-mono font-medium text-foreground'>@{status.bot_name}</span>
                 </p>
               ) : null}
-              <p>{t('向机器人发送这条验证码即可完成绑定')}</p>
+              <p>{t('复制后直接粘贴给机器人发送，或手动发送：')} <code className='font-mono'>/bind {code}</code></p>
             </div>
             <Button
               type='button'
@@ -166,12 +166,12 @@ export function TelegramBindCard() {
               size='sm'
               className='w-full'
               onClick={() => {
-                void navigator.clipboard.writeText(code)
+                void navigator.clipboard.writeText(`/bind ${code}`)
                 toast.success(t('已复制'))
               }}
             >
               <Copy className='mr-1.5 h-3.5 w-3.5' />
-              {t('复制验证码')}
+              {t('复制绑定命令')}
             </Button>
           </div>
           <DialogFooter>

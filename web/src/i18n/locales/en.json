@@ -7987,6 +7987,9 @@
     "已解除绑定": "Unbound",
     "解绑失败": "Unbind failed",
     "生成失败": "Failed to generate",
-    "无法加载用户名信息": "Failed to load username info"
+    "无法加载用户名信息": "Failed to load username info",
+    "有效期 {{n}} 分钟": "Valid for {{n}} minutes",
+    "复制绑定命令": "Copy bind command",
+    "复制后直接粘贴给机器人发送，或手动发送：": "Copy and paste to the bot, or send manually:"
   }
 }

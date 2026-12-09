@@ -132,3 +132,19 @@ func (c *client) SendMessage(chatId int64, text string) error {
 	}
 	return c.call("sendMessage", payload, nil)
 }
+
+// BotCommand Telegram 命令菜单项
+type BotCommand struct {
+	Command     string `json:"command"`
+	Description string `json:"description"`
+}
+
+// SetMyCommands 设置机器人命令菜单
+func (c *client) SetMyCommands(cmds []BotCommand) error {
+	return c.call("setMyCommands", map[string]any{"commands": cmds}, nil)
+}
+
+// DeleteMyCommands 清空命令菜单
+func (c *client) DeleteMyCommands() error {
+	return c.call("deleteMyCommands", nil, nil)
+}

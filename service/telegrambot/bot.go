@@ -80,6 +80,13 @@ func (b *Bot) Start() error {
 	b.cancel = cancel
 	b.running = true
 
+	// 自动部署命令菜单
+	if err := b.deployCommands(c); err != nil {
+		common.SysLog("[telegram-bot] deploy commands failed: " + err.Error())
+	} else {
+		common.SysLog("[telegram-bot] commands deployed")
+	}
+
 	go b.loop(ctx)
 
 	common.SysLog("[telegram-bot] started as @" + me.Username)
