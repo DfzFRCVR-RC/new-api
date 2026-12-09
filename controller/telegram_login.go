@@ -101,7 +101,7 @@ func TelegramBotLoginStart(c *gin.Context) {
 		return
 	}
 	if err := bot.SendToChat(link.TelegramId, fmt.Sprintf(
-		"<b>登录验证码</b>\n\n<code>%s</code>\n\n5 分钟内有效。如非本人操作请忽略。",
+		"<b>登录验证码</b>\n<code>%s</code>\n5 分钟内有效。如非本人操作请忽略。",
 		code,
 	)); err != nil {
 		common.ApiErrorT(c, "验证码发送失败")
@@ -157,10 +157,20 @@ func TelegramBotLoginVerify(c *gin.Context) {
 		return
 	}
 
-	// 标记已确认
+	// 标记已确认并清理
 	tgLoginStoreMu.Lock()
-	ch.Confirmed = true
+	delete(tgLoginStore, req.Challenge)
 	tgLoginStoreMu.Unlock()
 
-	common.ApiSuccess(c, gin.H{"user_id": ch.UserId, "challenge": req.Challenge})
+	// 签发登录会话（与密码登录同一套）
+	user, err := model.GetUserById(ch.UserId, true)
+	if err != nil {
+		common.ApiErrorT(c, "用户不存在")
+		return
+	}
+	if user.Status != common.UserStatusEnabled {
+		common.ApiErrorT(c, "账号已被禁用")
+		return
+	}
+	setupLogin(user, nil, c)
 }

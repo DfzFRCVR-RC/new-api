@@ -8008,6 +8008,8 @@
     "请输入 6 位验证码": "Please enter the 6-digit code",
     "验证码已发送到你的 Telegram": "Code sent to your Telegram",
     "发送失败": "Failed to send",
-    "验证失败": "Verification failed"
+    "验证失败": "Verification failed",
+    "已过期，请重新发送": "Expired. Please send again.",
+    "打开 Telegram 查看机器人发来的 6 位验证码": "Open Telegram to see the 6-digit code from the bot"
   }
 }

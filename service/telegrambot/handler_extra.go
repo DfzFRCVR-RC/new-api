@@ -21,7 +21,7 @@ func (b *Bot) cmdKeys(chatId int64, userId int) {
 	}
 
 	var sb strings.Builder
-	sb.WriteString(fmt.Sprintf("<b>你的密钥</b>（共 %d 个）\n\n", len(tokens)))
+	sb.WriteString(fmt.Sprintf("<b>你的密钥</b>（共 %d 个）\n", len(tokens)))
 	for _, t := range tokens {
 		status := "启用"
 		if t.Status != common.TokenStatusEnabled {
@@ -51,7 +51,7 @@ func (b *Bot) cmdCopy(chatId int64, userId int, args []string) {
 	}
 	full := "sk-" + t.Key
 	b.reply(chatId, fmt.Sprintf(
-		"<b>%s</b>\n<code>%s</code>\n\n点击上方密钥即可复制。",
+		"<b>%s</b>\n<code>%s</code>\n点击上方密钥即可复制。",
 		t.Name, full,
 	))
 }
@@ -115,7 +115,7 @@ func (b *Bot) cmdQuota(chatId int64, userId int) {
 		return
 	}
 	b.reply(chatId, fmt.Sprintf(
-		"<b>账户余额</b>\n\n"+
+		"<b>账户余额</b>\n"+
 			"剩余：<b>%s</b>\n"+
 			"已用：%s\n"+
 			"请求数：%d",
@@ -133,7 +133,7 @@ func (b *Bot) cmdUsage(chatId int64, userId int) {
 		return
 	}
 	b.reply(chatId, fmt.Sprintf(
-		"<b>用量统计</b>\n\n"+
+		"<b>用量统计</b>\n"+
 			"累计请求：%d 次\n"+
 			"累计消耗：%s",
 		user.RequestCount,
@@ -158,7 +158,7 @@ func (b *Bot) cmdCheckin(chatId int64, userId int) {
 
 // cmdModels 模型列表
 func (b *Bot) cmdModels(chatId int64) {
-	b.reply(chatId, "模型列表请到网页端「模型广场」查看。\n\nhttps://miaoapi.ciyo.kdns.fr/pricing")
+	b.reply(chatId, "模型列表请到网页端「模型广场」查看。\nhttps://miaoapi.ciyo.kdns.fr/pricing")
 }
 
 // cmdRedeem 兑换码
@@ -188,7 +188,7 @@ func (b *Bot) cmdNewKey(chatId int64, userId int) {
 		b.reply(chatId, "创建失败。")
 		return
 	}
-	b.reply(chatId, "创建密钥\n\n请发送密钥名称（1-30 个字符）：\n\n发送 /cancel 取消")
+	b.reply(chatId, "创建密钥\n请发送密钥名称（1-30 个字符）：\n发送 /cancel 取消")
 }
 
 // parseIdArg 解析 ID 参数
@@ -264,7 +264,7 @@ func (b *Bot) cmdConfirmNewKey(chatId int64, userId int) {
 
 	model.ClearTelegramBotSession(chatId)
 	b.reply(chatId, fmt.Sprintf(
-		"创建成功！\n\n名称：%s\nID：<code>#%d</code>\n\n<code>sk-%s</code>\n\n点击上方密钥即可复制。",
+		"创建成功！\n名称：%s\nID：<code>#%d</code>\n<code>sk-%s</code>\n点击上方密钥即可复制。",
 		token.Name, token.Id, token.Key,
 	))
 }

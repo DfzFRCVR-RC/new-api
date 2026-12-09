@@ -119,7 +119,7 @@ func (b *Bot) cmdStart(chatId int64, tgId int64, from *User, bound bool) {
 
 	if bound {
 		b.reply(chatId, fmt.Sprintf(
-			"你好，%s。\n\n你已绑定账号。\n发送 /help 查看可用命令。",
+			"你好，%s。\n你已绑定账号。\n发送 /help 查看可用命令。",
 			from.FirstName,
 		))
 		return
@@ -131,13 +131,13 @@ func (b *Bot) cmdStart(chatId int64, tgId int64, from *User, bound bool) {
 	}
 
 	b.reply(chatId, fmt.Sprintf(
-		"你好，%s。\n\n"+
-			"使用本机器人需要先绑定账号。\n\n"+
+		"你好，%s。\n"+
+			"使用本机器人需要先绑定账号。\n"+
 			"<b>方式一：验证码绑定</b>\n"+
 			"1. 在网页端登录你的账号\n"+
 			"2. 打开「个人设置 → Telegram 绑定」\n"+
 			"3. 网页会显示一个验证码\n"+
-			"4. 在这里发送：<code>/bind 验证码</code>\n\n"+
+			"4. 在这里发送：<code>/bind 验证码</code>\n"+
 			"<b>方式二：直接发送验证码</b>\n"+
 			"直接发送网页上的 6 位验证码即可。",
 		from.FirstName,
@@ -183,7 +183,7 @@ func (b *Bot) cmdBind(chatId int64, tgId int64, from *User, bound bool, args []s
 		return
 	}
 	if len(args) == 0 {
-		b.reply(chatId, "用法：/bind <验证码>\n\n请先到网页端「个人设置 → Telegram 绑定」获取验证码。")
+		b.reply(chatId, "用法：/bind <验证码>\n请先到网页端「个人设置 → Telegram 绑定」获取验证码。")
 		return
 	}
 	b.doBind(chatId, tgId, from, args[0])
@@ -225,7 +225,7 @@ func (b *Bot) doBind(chatId int64, tgId int64, from *User, code string) {
 	if user != nil {
 		name = user.Username
 	}
-	b.reply(chatId, fmt.Sprintf("绑定成功！\n\n账号：<code>%s</code>\n\n发送 /help 查看可用命令。", name))
+	b.reply(chatId, fmt.Sprintf("绑定成功！\n账号：<code>%s</code>\n发送 /help 查看可用命令。", name))
 }
 
 // cmdUnbind 解绑
@@ -243,7 +243,7 @@ func (b *Bot) cmdUnbind(chatId int64, tgId int64, bound bool) {
 		b.reply(chatId, "解绑失败，请稍后再试。")
 		return
 	}
-	b.reply(chatId, "已解除绑定。\n\n如需重新绑定，请到网页端获取验证码。")
+	b.reply(chatId, "已解除绑定。\n如需重新绑定，请到网页端获取验证码。")
 }
 
 // handleSessionInput 交互式会话输入
@@ -309,7 +309,7 @@ func (b *Bot) handleSessionInput(ctx context.Context, chatId int64, tgId int64, 
 		if days > 0 { daysText = fmt.Sprintf("%d 天", days) }
 
 		b.reply(chatId, fmt.Sprintf(
-			"<b>确认创建</b>\n\n名称：%s\n额度：%s\n有效期：%s\n\n发送 /confirm 确认，/cancel 取消。",
+			"<b>确认创建</b>\n名称：%s\n额度：%s\n有效期：%s\n发送 /confirm 确认，/cancel 取消。",
 			name, quotaText, daysText,
 		))
 

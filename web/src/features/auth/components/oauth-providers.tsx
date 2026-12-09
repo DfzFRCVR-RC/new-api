@@ -192,7 +192,7 @@ export function OAuthProviders({
       <TelegramBotLoginDialog
         open={tgBotOpen}
         onOpenChange={setTgBotOpen}
-        onSuccess={() => window.location.reload()}
+        redirectTo={redirectTo}
       />
     </div>
   )

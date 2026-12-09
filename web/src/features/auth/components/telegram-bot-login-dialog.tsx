@@ -1,5 +1,5 @@
 import { Loader2, Send } from 'lucide-react'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 
@@ -15,19 +15,32 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { api } from '@/lib/api'
 
+import { useAuthRedirect } from '../hooks/use-auth-redirect'
+
 interface Props {
   open: boolean
   onOpenChange: (v: boolean) => void
-  onSuccess: (userId: number) => void
+  redirectTo?: string
 }
 
-export function TelegramBotLoginDialog({ open, onOpenChange, onSuccess }: Props) {
+export function TelegramBotLoginDialog({ open, onOpenChange, redirectTo }: Props) {
   const { t } = useTranslation()
+  const { handleLoginResult } = useAuthRedirect()
   const [step, setStep] = useState<'account' | 'code'>('account')
   const [account, setAccount] = useState('')
   const [code, setCode] = useState('')
   const [challenge, setChallenge] = useState('')
   const [busy, setBusy] = useState(false)
+  const [countdown, setCountdown] = useState(0)
+
+  // 验证码倒计时
+  useEffect(() => {
+    if (step !== 'code' || countdown <= 0) return
+    const timer = setInterval(() => {
+      setCountdown((v) => (v > 0 ? v - 1 : 0))
+    }, 1000)
+    return () => clearInterval(timer)
+  }, [step, countdown > 0])
 
   const reset = () => {
     setStep('account')
@@ -35,6 +48,7 @@ export function TelegramBotLoginDialog({ open, onOpenChange, onSuccess }: Props)
     setCode('')
     setChallenge('')
     setBusy(false)
+    setCountdown(0)
   }
 
   const close = (v: boolean) => {
@@ -61,6 +75,7 @@ export function TelegramBotLoginDialog({ open, onOpenChange, onSuccess }: Props)
         return
       }
       setChallenge(body.data?.challenge || '')
+      setCountdown(300)
       setStep('code')
       toast.success(t('验证码已发送到你的 Telegram'))
     } catch (err) {
@@ -85,16 +100,12 @@ export function TelegramBotLoginDialog({ open, onOpenChange, onSuccess }: Props)
         challenge,
         code: c,
       })
-      const body = res.data as {
-        success?: boolean
-        message?: string
-        data?: { user_id: number }
-      }
-      if (body.success === false) {
-        toast.error(body.message || t('验证失败'))
+      // 后端 setupLogin 已签发会话，直接交给统一处理
+      const ok = await handleLoginResult(res.data, redirectTo)
+      if (!ok) {
+        toast.error(t('登录失败'))
         return
       }
-      onSuccess(body.data?.user_id || 0)
       close(false)
     } catch (err) {
       const msg =
@@ -145,9 +156,35 @@ export function TelegramBotLoginDialog({ open, onOpenChange, onSuccess }: Props)
                 }}
               />
             </div>
-            <p className='text-muted-foreground text-xs'>
-              {t('打开 Telegram 查看机器人发来的 6 位验证码，5 分钟内有效')}
-            </p>
+            <div className='space-y-1.5'>
+              <div className='text-center'>
+                <span
+                  className={`font-mono text-4xl font-bold tabular-nums ${
+                    countdown <= 30 ? 'text-destructive' : 'text-primary'
+                  }`}
+                >
+                  {String(Math.floor(countdown / 60)).padStart(2, '0')}:
+                  {String(countdown % 60).padStart(2, '0')}
+                </span>
+              </div>
+              <div className='h-1.5 w-full overflow-hidden rounded-full bg-muted'>
+                <div
+                  className={`h-full rounded-full transition-all duration-1000 ease-linear ${
+                    countdown <= 30 ? 'bg-destructive' : 'bg-primary'
+                  }`}
+                  style={{ width: `${(countdown / 300) * 100}%` }}
+                />
+              </div>
+              {countdown === 0 ? (
+                <p className='text-destructive text-center text-xs font-medium'>
+                  {t('已过期，请重新发送')}
+                </p>
+              ) : (
+                <p className='text-muted-foreground text-center text-xs'>
+                  {t('打开 Telegram 查看机器人发来的 6 位验证码')}
+                </p>
+              )}
+            </div>
           </div>
         )}
 
