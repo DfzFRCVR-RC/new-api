@@ -34,13 +34,17 @@ export function UsernameApplyCard({ username }: { username?: string }) {
   const [draft, setDraft] = useState('')
   const [reason, setReason] = useState('')
   const [busy, setBusy] = useState(false)
+  const [loading, setLoading] = useState(true)
 
   const load = async () => {
+    setLoading(true)
     try {
       const res = await api.get('/api/user/username/request', { skipErrorHandler: true })
       setStatus((res.data as StatusResp).data ?? null)
     } catch {
       setStatus(null)
+    } finally {
+      setLoading(false)
     }
   }
 
@@ -48,7 +52,18 @@ export function UsernameApplyCard({ username }: { username?: string }) {
     void load()
   }, [])
 
-  if (!status) return null
+  if (loading && !status) {
+    return (
+      <div className='text-muted-foreground flex items-center gap-2 text-xs'>
+        <Loader2 className='h-3 w-3 animate-spin' />
+        {t('加载中…')}
+      </div>
+    )
+  }
+
+  if (!status) {
+    return <p className='text-muted-foreground text-xs'>{t('无法加载用户名信息')}</p>
+  }
 
   const submit = async () => {
     const v = draft.trim()

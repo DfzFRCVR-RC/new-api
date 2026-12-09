@@ -79,7 +79,7 @@ export function ProfileInfoCard({ profile, onUpdated }: Props) {
             <span className='font-medium'>{current || '—'}</span>
           </p>
           <p className='text-muted-foreground mt-1 text-xs'>
-            {t('用户名（登录用）不可修改，这里改的是显示名')}
+            {t('这个名字只用于页面显示，可以随时修改')}
           </p>
         </div>
         <Button type='button' size='sm' variant='outline' onClick={openEdit}>

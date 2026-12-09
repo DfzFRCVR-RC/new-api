@@ -169,10 +169,10 @@ func SetApiRouter(router *gin.Engine) {
 				adminRoute.PUT("/", controller.UpdateUser)
 				adminRoute.DELETE("/:id", controller.DeleteUser)
 				adminRoute.DELETE("/:id/reset_passkey", controller.AdminResetPasskey)
-				adminRoute.GET("/username/requests", controller.ListUsernameRequests)
-				adminRoute.POST("/username/review", controller.ReviewUsernameRequest)
-				adminRoute.POST("/username/change", controller.AdminChangeUsername)
-				adminRoute.POST("/avatar/set", controller.AdminSetUserAvatar)
+				handlePermissionRoute(userRoute.Group("", middleware.AdminAuth()), http.MethodGet, "/username/requests", authz.UsernameRequestRead, controller.ListUsernameRequests)
+				handlePermissionRoute(userRoute.Group("", middleware.AdminAuth()), http.MethodPost, "/username/review", authz.UsernameRequestReview, controller.ReviewUsernameRequest)
+				handlePermissionRoute(userRoute.Group("", middleware.AdminAuth()), http.MethodPost, "/username/change", authz.UsernameRequestDirect, controller.AdminChangeUsername)
+				handlePermissionRoute(userRoute.Group("", middleware.AdminAuth()), http.MethodPost, "/avatar/set", authz.AvatarWrite, controller.AdminSetUserAvatar)
 
 				// Admin 2FA routes
 				adminRoute.GET("/2fa/stats", controller.Admin2FAStats)

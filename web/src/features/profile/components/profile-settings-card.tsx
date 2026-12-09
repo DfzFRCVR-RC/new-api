@@ -84,12 +84,14 @@ export function ProfileSettingsCard({
       <CollapsibleSection title={t('用户名')} description={t('登录用名称，需提交申请')}>
         <UsernameApplyCard username={profile?.username} />
       </CollapsibleSection>
-      <NotificationTab
-        profile={profile}
-        onUpdate={onProfileUpdate}
-        quotaRemindEnabled={quotaRemindEnabled}
-        quotaRemindThreshold={quotaRemindThreshold}
-      />
+      <div className='px-3 pt-4 pb-4 sm:px-5 sm:pt-5 sm:pb-5'>
+        <NotificationTab
+          profile={profile}
+          onUpdate={onProfileUpdate}
+          quotaRemindEnabled={quotaRemindEnabled}
+          quotaRemindThreshold={quotaRemindThreshold}
+        />
+      </div>
     </TitledCard>
   )
 }
