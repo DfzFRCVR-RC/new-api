@@ -1,6 +1,7 @@
 package controller
 
 import (
+	"unicode/utf8"
 	"errors"
 	"fmt"
 	"net/http"
@@ -877,6 +878,37 @@ func UpdateSelf(c *gin.Context) {
 		return
 	}
 
+	// 仅更新显示名（不触发密码/安全流程）
+	if dnVal, dnExists := requestData["display_name"]; dnExists && !passwordRequested {
+		dnStr, ok := dnVal.(string)
+		if !ok {
+			common.ApiErrorT(c, "Invalid display name")
+			return
+		}
+		dnStr = strings.TrimSpace(dnStr)
+		if dnStr == "" {
+			common.ApiErrorT(c, "Display name cannot be empty")
+			return
+		}
+		if utf8.RuneCountInString(dnStr) > 20 {
+			common.ApiErrorT(c, "Display name too long (max 20)")
+			return
+		}
+		userId := c.GetInt("id")
+		u, err := model.GetUserById(userId, false)
+		if err != nil {
+			common.ApiError(c, err)
+			return
+		}
+		u.DisplayName = dnStr
+		if err := u.Update(false); err != nil {
+			common.ApiError(c, err)
+			return
+		}
+		common.ApiSuccessT(c, "Display name updated", nil)
+		return
+	}
+
 	// 原有的用户信息更新逻辑
 	var user model.User
 	requestDataBytes, err := common.Marshal(requestData)
@@ -1361,6 +1393,8 @@ type UpdateUserSettingRequest struct {
 	ChannelNotifyEnabled             *bool   `json:"channel_notify_enabled,omitempty"`
 	AcceptUnsetModelRatioModel       bool    `json:"accept_unset_model_ratio_model"`
 	RecordIpLog                      bool    `json:"record_ip_log"`
+	// Avatar 头像（URL 或 base64 data URI）。指针用于区分"未传"与"传空串清除"
+	Avatar *string `json:"avatar,omitempty"`
 }
 
 func UpdateUserSetting(c *gin.Context) {
@@ -1491,6 +1525,15 @@ func UpdateUserSetting(c *gin.Context) {
 		} else {
 			settings.GotifyPriority = req.GotifyPriority
 		}
+	}
+
+	// 头像处理：仅当请求显式携带 avatar 时才校验并写入
+	if req.Avatar != nil {
+		if errMsg := model.CheckAvatarPermission(user, *req.Avatar); errMsg != "" {
+			common.ApiErrorT(c, errMsg)
+			return
+		}
+		settings.Avatar = *req.Avatar
 	}
 
 	// 更新用户设置
