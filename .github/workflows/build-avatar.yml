@@ -36,8 +36,8 @@ jobs:
         run: |
           cd web
           bun install --frozen-lockfile
-          # 先跑一次 rsbuild 生成 routeTree.gen.ts（不产出成品）
-          VITE_REACT_APP_VERSION=$VERSION npx rsbuild build --no-minimize > /dev/null 2>&1 || true
+          # 先用 tanstack router CLI 生成 routeTree.gen.ts
+          npx tsr generate || true
           # 再做类型检查，此时 routeTree 已是最新
           bun check -b
           # 正式打包
