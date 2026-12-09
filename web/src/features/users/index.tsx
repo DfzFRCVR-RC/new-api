@@ -23,19 +23,32 @@ import { SectionPageLayout } from '@/components/layout'
 import { UsersDeleteDialog } from './components/users-delete-dialog'
 import { UsersMutateDrawer } from './components/users-mutate-drawer'
 import { UsersPrimaryButtons } from './components/users-primary-buttons'
+import { useState } from 'react'
+
 import { UsersProvider, useUsers } from './components/users-provider'
 import { UsersTable } from './components/users-table'
+import { UsernameRequestsDialog } from './components/username-requests-dialog'
 
 function UsersContent() {
   const { t } = useTranslation()
   const { open, setOpen, currentRow } = useUsers()
+  const [reqOpen, setReqOpen] = useState(false)
 
   return (
     <>
       <SectionPageLayout fixedContent>
         <SectionPageLayout.Title>{t('Users')}</SectionPageLayout.Title>
         <SectionPageLayout.Actions>
-          <UsersPrimaryButtons />
+          <div className='flex gap-2'>
+            <button
+              type='button'
+              onClick={() => setReqOpen(true)}
+              className='inline-flex h-9 items-center rounded-md border px-3 text-sm hover:bg-accent'
+            >
+              {t('用户名申请')}
+            </button>
+            <UsersPrimaryButtons />
+          </div>
         </SectionPageLayout.Actions>
         <SectionPageLayout.Content>
           <UsersTable />
@@ -48,6 +61,7 @@ function UsersContent() {
         currentRow={open === 'update' ? currentRow || undefined : undefined}
       />
       <UsersDeleteDialog />
+      <UsernameRequestsDialog open={reqOpen} onOpenChange={setReqOpen} />
     </>
   )
 }
