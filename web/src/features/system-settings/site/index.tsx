@@ -54,6 +54,7 @@ const defaultSiteSettings: SiteSettings = {
   'username.allow_user_withdraw': true,
   'username.notify_on_review': false,
   // 外观设置
+  'glass.enabled': false,
   'appearance.background_image': '',
   'appearance.background_opacity': 1,
   'appearance.background_blur': 0,

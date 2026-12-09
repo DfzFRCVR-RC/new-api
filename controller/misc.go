@@ -64,6 +64,7 @@ func GetStatus(c *gin.Context) {
 		"telegram_bot_name":           common.TelegramBotName,
 		"theme":                       "default",
 		"system_name":                 common.SystemName,
+		"glass_theme": system_setting.GetGlassSettings().Enabled,
 		"appearance": gin.H{
 			"background_image":   system_setting.GetAppearanceSettings().BackgroundImage,
 			"background_opacity": system_setting.GetAppearanceSettings().BackgroundOpacity,

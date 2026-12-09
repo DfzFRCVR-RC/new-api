@@ -12,6 +12,14 @@ const FONT_STYLE_ID = 'custom-font-face'
 export function AppearanceInjector() {
   const config = useSystemConfigStore((s) => s.config)
   const ap = config.appearance
+  const glassOn = config.glassTheme
+
+  // 液态玻璃主题开关
+  useEffect(() => {
+    const html = document.documentElement
+    if (glassOn) html.setAttribute('data-glass', 'on')
+    else html.removeAttribute('data-glass')
+  }, [glassOn])
 
   useEffect(() => {
     if (!ap) return

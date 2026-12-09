@@ -11,6 +11,7 @@ import { SettingsSection } from '../components/settings-section'
 import { useUpdateOption } from '../hooks/use-update-option'
 
 export type AppearanceValues = {
+  glass_theme: boolean
   background_image: string
   background_opacity: number
   background_blur: number
@@ -23,6 +24,7 @@ export function AppearanceSection({ defaults }: { defaults: AppearanceValues }) 
   const { t } = useTranslation()
   const updateOption = useUpdateOption()
 
+  const [glassTheme, setGlassTheme] = useState(defaults.glass_theme ?? false)
   const [bg, setBg] = useState(defaults.background_image ?? '')
   const [opacity, setOpacity] = useState(String(defaults.background_opacity ?? 1))
   const [blur, setBlur] = useState(String(defaults.background_blur ?? 0))
@@ -31,6 +33,7 @@ export function AppearanceSection({ defaults }: { defaults: AppearanceValues }) 
   const [fontName, setFontName] = useState(defaults.font_name ?? '')
 
   useEffect(() => {
+    setGlassTheme(defaults.glass_theme ?? false)
     setBg(defaults.background_image ?? '')
     setOpacity(String(defaults.background_opacity ?? 1))
     setBlur(String(defaults.background_blur ?? 0))
@@ -51,6 +54,7 @@ export function AppearanceSection({ defaults }: { defaults: AppearanceValues }) 
       return
     }
     try {
+      await updateOption.mutateAsync({ key: 'glass.enabled', value: glassTheme, silent: true } as never)
       await updateOption.mutateAsync({ key: 'appearance.background_image', value: bg.trim(), silent: true } as never)
       await updateOption.mutateAsync({ key: 'appearance.background_opacity', value: o, silent: true } as never)
       await updateOption.mutateAsync({ key: 'appearance.background_blur', value: Math.floor(b), silent: true } as never)
@@ -66,7 +70,17 @@ export function AppearanceSection({ defaults }: { defaults: AppearanceValues }) 
   return (
     <SettingsSection title={t('外观自定义')}>
       <div className='space-y-6'>
-        <div className='space-y-3'>
+        <div className='flex items-start justify-between gap-4 rounded-lg border p-3'>
+          <div className='space-y-1'>
+            <Label className='text-sm font-medium'>{t('液态玻璃主题')}</Label>
+            <p className='text-muted-foreground text-xs'>
+              {t('启用后界面改为半透明玻璃风格（iOS 蓝）。默认关闭，保持原生外观')}
+            </p>
+          </div>
+          <Switch checked={glassTheme} onCheckedChange={setGlassTheme} />
+        </div>
+
+        <div className='space-y-3 border-t pt-4'>
           <p className='text-sm font-medium'>{t('背景图')}</p>
 
           <div className='space-y-1.5'>

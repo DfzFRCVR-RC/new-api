@@ -161,6 +161,7 @@ export type SiteSettings = {
   'avatar.denied_user_ids': string
   'avatar.allow_base64': boolean
   'avatar.min_role': number
+  'glass.enabled': boolean
   'appearance.background_image': string
   'appearance.background_opacity': number
   'appearance.background_blur': number

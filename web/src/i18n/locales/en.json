@@ -7948,6 +7948,8 @@
     "允许用户撤回申请": "Allow users to withdraw requests",
     "关闭后：用户提交申请后只能等管理员处理": "When off: users must wait for an administrator once submitted.",
     "审批结果发邮件通知": "Email notifications for review results",
-    "默认关闭。开启后每个用户 24 小时内最多收到 1 封，防止邮箱被刷": "Off by default. When on, each user receives at most one email per 24 hours to prevent abuse."
+    "默认关闭。开启后每个用户 24 小时内最多收到 1 封，防止邮箱被刷": "Off by default. When on, each user receives at most one email per 24 hours to prevent abuse.",
+    "液态玻璃主题": "Liquid glass theme",
+    "启用后界面改为半透明玻璃风格（iOS 蓝）。默认关闭，保持原生外观": "Switches the UI to a translucent glass style (iOS blue). Off by default to keep the native look."
   }
 }

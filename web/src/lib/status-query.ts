@@ -92,6 +92,7 @@ export function mapStatusDataToConfig(
   }
 
   return {
+    glassTheme: Boolean(data.glass_theme),
     systemName: (data.system_name as string | undefined) || DEFAULT_SYSTEM_NAME,
     logo: (data.logo as string | undefined) || DEFAULT_LOGO,
     footerHtml: data.footer_html as string | undefined,

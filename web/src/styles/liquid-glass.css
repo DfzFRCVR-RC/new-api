@@ -1,0 +1,282 @@
+/* ============================================================
+   液态玻璃主题（Liquid Glass）
+   仅在 html[data-glass="on"] 时生效，默认关闭
+   全透明 + 折射边缘，不加模糊（保持清澈）
+   ============================================================ */
+
+html[data-glass='on'] {
+  /* iOS 系统蓝 */
+  --glass-primary: #007aff;
+  --glass-primary-soft: rgba(0, 122, 255, 0.14);
+
+  /* 玻璃填充：几乎全透明 */
+  --glass-fill: rgba(255, 255, 255, 0.04);
+  --glass-fill-strong: rgba(255, 255, 255, 0.08);
+
+  /* 弹窗：略带白 + 磨砂 */
+  --glass-dialog-fill: rgba(255, 255, 255, 0.72);
+  --glass-dialog-blur: 24px;
+
+  --glass-radius: 28px;
+  --glass-radius-sm: 20px;
+}
+
+html[data-glass='on'].dark {
+  --glass-fill: rgba(255, 255, 255, 0.035);
+  --glass-fill-strong: rgba(255, 255, 255, 0.06);
+  --glass-dialog-fill: rgba(32, 32, 36, 0.82);
+}
+
+/* ---------- 背景：iOS 淡蓝 ---------- */
+html[data-glass='on'] body {
+  background:
+    radial-gradient(circle at 18% 10%, #d6e9fc 0%, transparent 55%),
+    radial-gradient(circle at 84% 6%, #e3f0fe 0%, transparent 50%),
+    radial-gradient(circle at 50% 100%, #aecdeb 0%, transparent 60%),
+    linear-gradient(172deg, #f0f7ff 0%, #dceaf8 48%, #c3daef 100%);
+  background-attachment: fixed;
+}
+
+html[data-glass='on'].dark body {
+  background:
+    radial-gradient(circle at 18% 10%, #12324f 0%, transparent 55%),
+    radial-gradient(circle at 84% 6%, #1a3d5e 0%, transparent 50%),
+    radial-gradient(circle at 50% 100%, #0d2438 0%, transparent 60%),
+    linear-gradient(172deg, #0a1622 0%, #0d1c2e 48%, #102338 100%);
+  background-attachment: fixed;
+}
+
+/* ---------- 玻璃基础类 ---------- */
+html[data-glass='on'] .glass-surface {
+  position: relative;
+  background: var(--glass-fill);
+  -webkit-backdrop-filter: saturate(115%) brightness(1.03);
+  backdrop-filter: saturate(115%) brightness(1.03);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.45),
+    inset 1px 0 1px rgba(255, 255, 255, 0.22),
+    inset 0 -1px 1px rgba(0, 0, 0, 0.04),
+    0 8px 32px rgba(20, 60, 120, 0.1),
+    0 2px 8px rgba(20, 60, 120, 0.05);
+  overflow: hidden;
+}
+
+/* 折射边缘 */
+html[data-glass='on'] .glass-surface::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 2px;
+  background:
+    linear-gradient(
+      145deg,
+      rgba(255, 255, 255, 1) 0%,
+      rgba(210, 235, 255, 0.55) 8%,
+      rgba(255, 255, 255, 0.08) 22%,
+      rgba(255, 255, 255, 0) 45%,
+      rgba(200, 230, 255, 0.12) 70%,
+      rgba(215, 238, 255, 0.55) 88%,
+      rgba(255, 255, 255, 1) 100%
+    ),
+    linear-gradient(
+      325deg,
+      rgba(160, 210, 255, 0.45) 0%,
+      rgba(255, 255, 255, 0) 26%,
+      rgba(255, 255, 255, 0) 74%,
+      rgba(190, 225, 255, 0.4) 100%
+    );
+  background-blend-mode: screen;
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+
+/* 顶部光带 */
+html[data-glass='on'] .glass-surface::after {
+  content: '';
+  position: absolute;
+  left: 6%;
+  right: 6%;
+  top: 0;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(255, 255, 255, 0.9) 25%,
+    rgba(255, 255, 255, 1) 50%,
+    rgba(255, 255, 255, 0.9) 75%,
+    rgba(255, 255, 255, 0) 100%
+  );
+  pointer-events: none;
+}
+
+/* ---------- 弹窗：磨砂 + 加白，防止文字重叠 ---------- */
+html[data-glass='on'] [role='dialog'],
+html[data-glass='on'] [data-slot='dialog-content'],
+html[data-glass='on'] [data-slot='alert-dialog-content'],
+html[data-glass='on'] [data-slot='drawer-content'],
+html[data-glass='on'] [data-slot='sheet-content'],
+html[data-glass='on'] [data-slot='popover-content'],
+html[data-glass='on'] [data-slot='dropdown-menu-content'] {
+  background: var(--glass-dialog-fill) !important;
+  -webkit-backdrop-filter: blur(var(--glass-dialog-blur)) saturate(160%) !important;
+  backdrop-filter: blur(var(--glass-dialog-blur)) saturate(160%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.6) !important;
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.7),
+    0 20px 60px rgba(20, 60, 120, 0.18) !important;
+}
+
+html[data-glass='on'].dark [role='dialog'],
+html[data-glass='on'].dark [data-slot='dialog-content'],
+html[data-glass='on'].dark [data-slot='alert-dialog-content'],
+html[data-glass='on'].dark [data-slot='drawer-content'],
+html[data-glass='on'].dark [data-slot='sheet-content'],
+html[data-glass='on'].dark [data-slot='popover-content'],
+html[data-glass='on'].dark [data-slot='dropdown-menu-content'] {
+  border-color: rgba(255, 255, 255, 0.16) !important;
+}
+
+/* 弹窗遮罩：加深 + 轻微模糊 */
+html[data-glass='on'] [data-slot='dialog-overlay'],
+html[data-glass='on'] [data-slot='alert-dialog-overlay'],
+html[data-glass='on'] [data-slot='drawer-overlay'],
+html[data-glass='on'] [data-slot='sheet-overlay'] {
+  background: rgba(10, 30, 60, 0.22) !important;
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+}
+
+/* ---------- 主色替换为 iOS 蓝 ---------- */
+html[data-glass='on'] {
+  --primary: oklch(0.62 0.19 250);
+  --primary-foreground: oklch(1 0 0);
+}
+
+/* ---------- 圆角加大 ---------- */
+html[data-glass='on'] {
+  --radius: 1.6rem;
+}
+
+/* ============================================================
+   自动命中：用 data-slot 给现有容器套玻璃，不改组件代码
+   ============================================================ */
+
+/* 侧边栏 */
+html[data-glass='on'] [data-slot='sidebar-container'] {
+  background: var(--glass-fill) !important;
+  -webkit-backdrop-filter: saturate(115%) brightness(1.03);
+  backdrop-filter: saturate(115%) brightness(1.03);
+  border: none !important;
+  border-radius: var(--glass-radius) !important;
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.45),
+    inset 0 -1px 1px rgba(0, 0, 0, 0.04),
+    0 8px 32px rgba(20, 60, 120, 0.1);
+}
+
+/* 卡片 */
+html[data-glass='on'] [data-slot='card'] {
+  background: var(--glass-fill) !important;
+  -webkit-backdrop-filter: saturate(115%) brightness(1.03);
+  backdrop-filter: saturate(115%) brightness(1.03);
+  border: none !important;
+  border-radius: var(--glass-radius) !important;
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.45),
+    inset 0 -1px 1px rgba(0, 0, 0, 0.04),
+    0 8px 32px rgba(20, 60, 120, 0.08);
+}
+
+/* 顶栏 / 页头 */
+html[data-glass='on'] header[data-slot='header'],
+html[data-glass='on'] [data-slot='app-header'] {
+  background: var(--glass-fill-strong) !important;
+  -webkit-backdrop-filter: saturate(120%) brightness(1.04);
+  backdrop-filter: saturate(120%) brightness(1.04);
+  border: none !important;
+  border-radius: var(--glass-radius-sm) !important;
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.5),
+    0 6px 24px rgba(20, 60, 120, 0.08);
+}
+
+/* 表格容器 */
+html[data-glass='on'] [data-slot='table-container'] {
+  background: transparent !important;
+  border: none !important;
+}
+
+/* 表格行 hover 变淡 */
+html[data-glass='on'] tbody tr:hover {
+  background: rgba(255, 255, 255, 0.28) !important;
+}
+
+/* 输入框 */
+html[data-glass='on'] input:not([type='checkbox']):not([type='radio']):not([type='range']),
+html[data-glass='on'] textarea,
+html[data-glass='on'] [data-slot='select-trigger'] {
+  background: var(--glass-fill-strong) !important;
+  border: none !important;
+  border-radius: 18px !important;
+  box-shadow:
+    inset 0 1px 2px rgba(255, 255, 255, 0.4),
+    inset 0 -1px 1px rgba(0, 0, 0, 0.05) !important;
+}
+
+html[data-glass='on'] input:focus,
+html[data-glass='on'] textarea:focus,
+html[data-glass='on'] [data-slot='select-trigger']:focus {
+  box-shadow:
+    inset 0 1px 2px rgba(255, 255, 255, 0.4),
+    inset 0 -1px 1px rgba(0, 0, 0, 0.05),
+    0 0 0 3px rgba(0, 122, 255, 0.22) !important;
+}
+
+/* 按钮 */
+html[data-glass='on'] button[data-slot='button']:not([data-variant='link']) {
+  border: none !important;
+  border-radius: 14px !important;
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.5),
+    inset 0 -1px 1px rgba(0, 0, 0, 0.05),
+    0 2px 8px rgba(20, 60, 120, 0.07);
+  -webkit-backdrop-filter: saturate(110%) brightness(1.04);
+  backdrop-filter: saturate(110%) brightness(1.04);
+}
+
+/* 主色按钮保持实心蓝 */
+html[data-glass='on'] button[data-slot='button'][data-variant='default'] {
+  background: linear-gradient(145deg, #0a84ff, #0071e3) !important;
+  color: #fff !important;
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.35),
+    0 4px 16px rgba(10, 132, 255, 0.32) !important;
+}
+
+/* 侧边栏选中项：淡蓝胶囊 */
+html[data-glass='on'] [data-slot='sidebar-menu-button'][data-active='true'],
+html[data-glass='on'] [data-slot='sidebar-menu-button'][aria-current='page'] {
+  background: rgba(120, 185, 255, 0.2) !important;
+  color: #2e7fd4 !important;
+  border-radius: 999px !important;
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.8),
+    inset 0 -1px 1px rgba(95, 155, 225, 0.2) !important;
+}
+
+/* 移动端底部导航（如果有） */
+html[data-glass='on'] [data-slot='bottom-nav'] {
+  background: var(--glass-fill-strong) !important;
+  -webkit-backdrop-filter: saturate(120%) brightness(1.05);
+  backdrop-filter: saturate(120%) brightness(1.05);
+  border-radius: 999px !important;
+  padding: 2px !important;
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.5),
+    0 8px 28px rgba(20, 60, 120, 0.14) !important;
+}

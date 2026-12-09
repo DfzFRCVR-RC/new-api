@@ -47,6 +47,7 @@ export interface SystemConfig {
     font_url?: string
     font_name?: string
   }
+  glassTheme?: boolean
   systemName: string
   logo: string
   footerHtml?: string

@@ -85,6 +85,7 @@ const SITE_SECTIONS = [
     build: (settings: SiteSettings) => (
       <AppearanceSection
         defaults={{
+          glass_theme: toBool(settings['glass.enabled'], false),
           background_image: toStr(settings['appearance.background_image']),
           background_opacity: toNum(settings['appearance.background_opacity'], 1),
           background_blur: toNum(settings['appearance.background_blur'], 0),
