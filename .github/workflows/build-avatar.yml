@@ -8,7 +8,7 @@ on:
       - '**.md'
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -24,6 +24,7 @@ jobs:
         run: |
           VERSION=$(cat VERSION 2>/dev/null || echo "custom")
           echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+          echo "TAG=build-$(date +%Y%m%d-%H%M%S)" >> "$GITHUB_ENV"
 
       - uses: oven-sh/setup-bun@v2
         with:
@@ -46,11 +47,15 @@ jobs:
       - name: Build backend
         run: |
           go mod download
-          go build -ldflags "-s -w -X 'github.com/QuantumNous/new-api/common.Version=$VERSION'" -o new-api-$VERSION
+          go build -ldflags "-s -w -X 'github.com/QuantumNous/new-api/common.Version=$VERSION'" -o new-api-linux-amd64
 
-      - name: Upload artifact
-        uses: actions/upload-artifact@v4
+      - name: Create Release
+        uses: softprops/action-gh-release@v2
         with:
-          name: new-api-custom-linux-amd64
-          path: new-api-$VERSION
-          retention-days: 7
+          tag_name: ${{ env.TAG }}
+          name: Build ${{ env.VERSION }} (${{ env.TAG }})
+          files: new-api-linux-amd64
+          prerelease: true
+          generate_release_notes: false
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
