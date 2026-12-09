@@ -7944,6 +7944,10 @@
     "管理员及以上": "Admins and above",
     "仅 Root": "Root only",
     "管理员已关闭撤回功能": "Withdrawals are disabled by the administrator",
-    "你的角色等级不足，无法修改头像": "Your role level is too low to change the avatar"
+    "你的角色等级不足，无法修改头像": "Your role level is too low to change the avatar",
+    "允许用户撤回申请": "Allow users to withdraw requests",
+    "关闭后：用户提交申请后只能等管理员处理": "When off: users must wait for an administrator once submitted.",
+    "审批结果发邮件通知": "Email notifications for review results",
+    "默认关闭。开启后每个用户 24 小时内最多收到 1 封，防止邮箱被刷": "Off by default. When on, each user receives at most one email per 24 hours to prevent abuse."
   }
 }

@@ -172,6 +172,7 @@ export type SiteSettings = {
   'username.min_length': number
   'username.max_length': number
   'username.allow_user_withdraw': boolean
+  'username.notify_on_review': boolean
 }
 
 export type AvatarSettings = {

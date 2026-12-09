@@ -74,6 +74,7 @@ const SITE_SECTIONS = [
           min_length: toNum(settings['username.min_length'], 3),
           max_length: toNum(settings['username.max_length'], 20),
           allow_user_withdraw: toBool(settings['username.allow_user_withdraw'], true),
+          notify_on_review: toBool(settings['username.notify_on_review'], false),
         }}
       />
     ),

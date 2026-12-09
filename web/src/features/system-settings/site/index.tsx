@@ -52,6 +52,7 @@ const defaultSiteSettings: SiteSettings = {
   'username.min_length': 3,
   'username.max_length': 20,
   'username.allow_user_withdraw': true,
+  'username.notify_on_review': false,
   // 外观设置
   'appearance.background_image': '',
   'appearance.background_opacity': 1,

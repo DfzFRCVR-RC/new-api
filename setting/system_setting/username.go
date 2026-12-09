@@ -10,6 +10,8 @@ type UsernameSettings struct {
 	AllowAdminDirect bool `json:"allow_admin_direct"`
 	// AllowUserWithdraw 是否允许用户撤回待审批的申请
 	AllowUserWithdraw bool `json:"allow_user_withdraw"`
+	// NotifyOnReview 审批结果是否发邮件通知用户（默认关闭，避免被刷）
+	NotifyOnReview bool `json:"notify_on_review"`
 	// MinLength 用户名最小长度
 	MinLength int `json:"min_length"`
 	// MaxLength 用户名最大长度
@@ -20,6 +22,7 @@ var defaultUsernameSettings = UsernameSettings{
 	AllowUserApply:    true,
 	AllowAdminDirect:  true,
 	AllowUserWithdraw: true,
+	NotifyOnReview:    false,
 	MinLength:         3,
 	MaxLength:         20,
 }
