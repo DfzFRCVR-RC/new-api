@@ -99,6 +99,7 @@ func SetApiRouter(router *gin.Engine) {
 				selfRoute.GET("/self/groups", controller.GetUserGroups)
 				selfRoute.POST("/username/apply", middleware.CriticalRateLimit(), middleware.DisableCache(), controller.ApplyUsernameChange)
 				selfRoute.GET("/username/request", middleware.DisableCache(), controller.GetMyUsernameRequest)
+				selfRoute.POST("/username/withdraw", middleware.CriticalRateLimit(), middleware.DisableCache(), controller.WithdrawUsernameRequest)
 				selfRoute.GET("/self", controller.GetSelf)
 				selfRoute.GET("/models", controller.GetUserModels)
 				selfRoute.PUT("/self", middleware.CriticalRateLimit(), middleware.DisableCache(), controller.UpdateSelf)

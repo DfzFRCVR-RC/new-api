@@ -25,6 +25,7 @@ import { TitledCard } from '@/components/ui/titled-card'
 
 import type { UserProfile } from '../types'
 import { AvatarUploadCard } from './avatar-upload-card'
+import { CollapsibleSection } from './collapsible-section'
 import { ProfileInfoCard } from './profile-info-card'
 import { UsernameApplyCard } from './username-apply-card'
 import { NotificationTab } from './tabs/notification-tab'
@@ -74,18 +75,15 @@ export function ProfileSettingsCard({
       iconTone='info'
       disableHoverEffect
     >
-      <div className='border-b p-3 sm:p-5'>
-        <p className='mb-3 text-sm font-medium'>{t('头像')}</p>
+      <CollapsibleSection title={t('头像')} description={t('使用图片直链，浏览器直接加载')}>
         <AvatarUploadCard profile={profile} onUpdated={onProfileUpdate} />
-      </div>
-      <div className='border-b p-3 sm:p-5'>
-        <p className='mb-3 text-sm font-medium'>{t('显示名')}</p>
+      </CollapsibleSection>
+      <CollapsibleSection title={t('显示名')} description={t('可修改的展示名称')}>
         <ProfileInfoCard profile={profile} onUpdated={onProfileUpdate} />
-      </div>
-      <div className='border-b p-3 sm:p-5'>
-        <p className='mb-3 text-sm font-medium'>{t('用户名修改申请')}</p>
+      </CollapsibleSection>
+      <CollapsibleSection title={t('用户名')} description={t('登录用名称，需提交申请')}>
         <UsernameApplyCard username={profile?.username} />
-      </div>
+      </CollapsibleSection>
       <NotificationTab
         profile={profile}
         onUpdate={onProfileUpdate}

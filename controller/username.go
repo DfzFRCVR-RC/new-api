@@ -122,17 +122,26 @@ func ApplyUsernameChange(c *gin.Context) {
 // GetMyUsernameRequest 查自己的申请状态
 func GetMyUsernameRequest(c *gin.Context) {
 	userId := c.GetInt("id")
-	pending, err := model.HasPendingUsernameRequest(userId)
-	if err != nil {
-		common.ApiError(c, err)
-		return
-	}
 	cfg := system_setting.GetUsernameSettings()
+
+	// 取待审批的申请（如果有）
+	var pendingId int
+	var pendingNewName string
+	var row model.UsernameRequest
+	if err := model.DB.Where("user_id = ? AND status = ?", userId, model.UsernameRequestPending).
+		Order("created_at desc").First(&row).Error; err == nil {
+		pendingId = row.Id
+		pendingNewName = row.NewUsername
+	}
+
 	common.ApiSuccess(c, gin.H{
-		"pending":          pending,
-		"allow_user_apply": cfg.AllowUserApply,
-		"min_length":       cfg.MinLength,
-		"max_length":       cfg.MaxLength,
+		"pending":              pendingId > 0,
+		"pending_id":           pendingId,
+		"pending_new_name":     pendingNewName,
+		"allow_user_apply":     cfg.AllowUserApply,
+		"allow_user_withdraw":  cfg.AllowUserWithdraw,
+		"min_length":           cfg.MinLength,
+		"max_length":           cfg.MaxLength,
 	})
 }
 
@@ -202,6 +211,27 @@ func ReviewUsernameRequest(c *gin.Context) {
 		common.ApiError(c, err)
 		return
 	}
+
+	// 通知用户（邮件）
+	if target, err := model.GetUserById(row.UserId, false); err == nil && target.Email != "" {
+		go func() {
+			var subject, body string
+			if row.Status == model.UsernameRequestApproved {
+				subject = "用户名修改申请已通过"
+				body = "你好 " + target.Username + "：\n\n你申请将用户名改为「" + row.NewUsername + "」已通过，现在已生效。\n\n" +
+					"如非本人操作，请立即联系管理员。"
+			} else {
+				subject = "用户名修改申请被拒绝"
+				body = "你好 " + target.Username + "：\n\n你申请将用户名改为「" + row.NewUsername + "」被拒绝。\n"
+				if row.ReviewNote != "" {
+					body += "\n拒绝理由：" + row.ReviewNote + "\n"
+				}
+				body += "\n如有疑问请联系管理员。"
+			}
+			_ = common.SendEmail(subject, target.Email, body)
+		}()
+	}
+
 	common.ApiSuccessT(c, "已处理", nil)
 }
 
@@ -283,4 +313,41 @@ func AdminSetUserAvatar(c *gin.Context) {
 		return
 	}
 	common.ApiSuccessT(c, "已更新", nil)
+}
+
+// WithdrawUsernameRequest 用户撤回自己待审批的申请
+func WithdrawUsernameRequest(c *gin.Context) {
+	cfg := system_setting.GetUsernameSettings()
+	if !cfg.AllowUserWithdraw {
+		common.ApiErrorT(c, "管理员已关闭撤回功能")
+		return
+	}
+	userId := c.GetInt("id")
+	var req struct {
+		Id int `json:"id"`
+	}
+	if err := common.DecodeJson(c.Request.Body, &req); err != nil {
+		common.ApiErrorT(c, "Invalid parameters")
+		return
+	}
+	row, err := model.GetUsernameRequestById(req.Id)
+	if err != nil {
+		common.ApiErrorT(c, "申请不存在")
+		return
+	}
+	if row.UserId != userId {
+		common.ApiErrorT(c, "无权操作该申请")
+		return
+	}
+	if row.Status != model.UsernameRequestPending {
+		common.ApiErrorT(c, "该申请已处理，无法撤回")
+		return
+	}
+	row.Status = model.UsernameRequestRejected
+	row.ReviewNote = "用户主动撤回"
+	if err := model.UpdateUsernameRequest(row); err != nil {
+		common.ApiError(c, err)
+		return
+	}
+	common.ApiSuccessT(c, "已撤回", nil)
 }

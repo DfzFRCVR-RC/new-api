@@ -48,6 +48,7 @@ export function AvatarSection({ defaults }: Props) {
   const [denyIds, setDenyIds] = useState<number[]>(
     parseIds(defaults['avatar.denied_user_ids'] ?? '')
   )
+  const [minRole, setMinRole] = useState(String(defaults['avatar.min_role'] ?? 1))
   const [groupOptions, setGroupOptions] = useState<GroupOption[]>([])
 
   useEffect(() => {
@@ -56,6 +57,7 @@ export function AvatarSection({ defaults }: Props) {
     setGroups(parseGroups(defaults['avatar.allowed_groups'] ?? ''))
     setAllowIds(parseIds(defaults['avatar.allowed_user_ids'] ?? ''))
     setDenyIds(parseIds(defaults['avatar.denied_user_ids'] ?? ''))
+    setMinRole(String(defaults['avatar.min_role'] ?? 1))
   }, [defaults])
 
   // 读分组列表
@@ -87,7 +89,8 @@ export function AvatarSection({ defaults }: Props) {
       await updateOption.mutateAsync({ key: 'avatar.max_size_kb', value: Math.floor(n), silent: true } as never)
       await updateOption.mutateAsync({ key: 'avatar.allowed_groups', value: groups.join(','), silent: true } as never)
       await updateOption.mutateAsync({ key: 'avatar.allowed_user_ids', value: allowIds.join(','), silent: true } as never)
-      await updateOption.mutateAsync({ key: 'avatar.denied_user_ids', value: denyIds.join(',') } as never)
+      await updateOption.mutateAsync({ key: 'avatar.denied_user_ids', value: denyIds.join(','), silent: true } as never)
+      await updateOption.mutateAsync({ key: 'avatar.min_role', value: Number(minRole) } as never)
       toast.success(t('已保存'))
     } catch {
       toast.error(t('保存失败'))
@@ -155,6 +158,34 @@ export function AvatarSection({ defaults }: Props) {
             {t('黑名单优先级最高，即使在白名单或允许的分组中也会被拒绝。')}
           </p>
           <UserPicker value={denyIds} onChange={setDenyIds} />
+        </div>
+
+        {/* ---- 最低角色 ---- */}
+        <div className='space-y-2 border-t pt-4'>
+          <Label className='text-sm font-medium'>{t('最低可修改角色')}</Label>
+          <p className='text-muted-foreground text-xs'>
+            {t('低于该角色的用户无法修改头像；Root 永远可用')}
+          </p>
+          <div className='flex flex-wrap gap-1.5'>
+            {[
+              { v: '1', label: t('普通用户及以上') },
+              { v: '10', label: t('管理员及以上') },
+              { v: '100', label: t('仅 Root') },
+            ].map((o) => (
+              <button
+                key={o.v}
+                type='button'
+                onClick={() => setMinRole(o.v)}
+                className={`rounded-md border px-2.5 py-1 text-xs transition-colors ${
+                  minRole === o.v
+                    ? 'border-primary bg-primary text-primary-foreground'
+                    : 'hover:bg-accent'
+                }`}
+              >
+                {o.label}
+              </button>
+            ))}
+          </div>
         </div>
 
         {/* ---- 体积限制 ---- */}

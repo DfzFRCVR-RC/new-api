@@ -160,6 +160,7 @@ export type SiteSettings = {
   'avatar.allowed_user_ids': string
   'avatar.denied_user_ids': string
   'avatar.allow_base64': boolean
+  'avatar.min_role': number
   'appearance.background_image': string
   'appearance.background_opacity': number
   'appearance.background_blur': number
@@ -170,6 +171,7 @@ export type SiteSettings = {
   'username.allow_admin_direct': boolean
   'username.min_length': number
   'username.max_length': number
+  'username.allow_user_withdraw': boolean
 }
 
 export type AvatarSettings = {
@@ -179,6 +181,7 @@ export type AvatarSettings = {
   'avatar.allowed_user_ids': string
   'avatar.denied_user_ids': string
   'avatar.allow_base64': boolean
+  'avatar.min_role': number
 }
 
 export type AuthSettings = {

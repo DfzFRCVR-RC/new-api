@@ -73,6 +73,7 @@ const SITE_SECTIONS = [
           allow_admin_direct: toBool(settings['username.allow_admin_direct'], true),
           min_length: toNum(settings['username.min_length'], 3),
           max_length: toNum(settings['username.max_length'], 20),
+          allow_user_withdraw: toBool(settings['username.allow_user_withdraw'], true),
         }}
       />
     ),
@@ -105,6 +106,7 @@ const SITE_SECTIONS = [
           'avatar.allowed_user_ids': toStr(settings['avatar.allowed_user_ids']),
           'avatar.denied_user_ids': toStr(settings['avatar.denied_user_ids']),
           'avatar.allow_base64': toBool(settings['avatar.allow_base64'], false),
+          'avatar.min_role': toNum(settings['avatar.min_role'], 1),
         }}
       />
     ),

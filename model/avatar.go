@@ -19,14 +19,19 @@ func CheckAvatarPermission(user *User, avatar string) string {
 		return "头像自定义功能已关闭，如需修改请联系管理员"
 	}
 
-	// 2. 黑名单优先
+	// 2. 角色限制
+	if cfg.MinRole > 0 && user.Role < cfg.MinRole {
+		return "你的角色等级不足，无法修改头像"
+	}
+
+	// 3. 黑名单优先
 	for _, id := range cfg.DeniedUserIds {
 		if id == user.Id {
 			return "你的账号被禁止修改头像"
 		}
 	}
 
-	// 3. 白名单直接放行（跳过分组检查）
+	// 4. 白名单直接放行（跳过分组检查）
 	whitelisted := false
 	for _, id := range cfg.AllowedUserIds {
 		if id == user.Id {
@@ -35,7 +40,7 @@ func CheckAvatarPermission(user *User, avatar string) string {
 		}
 	}
 
-	// 4. 分组限制
+	// 5. 分组限制
 	if !whitelisted && len(cfg.AllowedGroups) > 0 {
 		ok := false
 		for _, g := range cfg.AllowedGroups {
@@ -49,19 +54,19 @@ func CheckAvatarPermission(user *User, avatar string) string {
 		}
 	}
 
-	// 5. 空字符串 = 清除头像
+	// 6. 空字符串 = 清除头像
 	if avatar == "" {
 		return ""
 	}
 
-	// 6. 大小限制
+	// 7. 大小限制
 	maxKB := cfg.MaxSizeKB
 	if maxKB <= 0 {
 		maxKB = 512
 	}
 	maxBytes := maxKB * 1024
 
-	// 7. 格式校验
+	// 8. 格式校验
 	if strings.HasPrefix(avatar, "data:") {
 		// base64 data URI
 		if !cfg.AllowBase64 {
@@ -88,7 +93,7 @@ func CheckAvatarPermission(user *User, avatar string) string {
 		return ""
 	}
 
-	// 8. URL 形式：只做基本校验
+	// 9. URL 形式：只做基本校验
 	lower := strings.ToLower(avatar)
 	if !strings.HasPrefix(lower, "http://") && !strings.HasPrefix(lower, "https://") {
 		return "头像必须是 http(s) 链接或 base64 图片"

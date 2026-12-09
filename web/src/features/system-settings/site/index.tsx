@@ -45,11 +45,13 @@ const defaultSiteSettings: SiteSettings = {
   'avatar.allowed_user_ids': '',
   'avatar.denied_user_ids': '',
   'avatar.allow_base64': false,
+  'avatar.min_role': 1,
   // 用户名设置
   'username.allow_user_apply': true,
   'username.allow_admin_direct': true,
   'username.min_length': 3,
   'username.max_length': 20,
+  'username.allow_user_withdraw': true,
   // 外观设置
   'appearance.background_image': '',
   'appearance.background_opacity': 1,

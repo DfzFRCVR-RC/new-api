@@ -4,10 +4,12 @@ import "github.com/QuantumNous/new-api/setting/config"
 
 // UsernameSettings 用户名修改相关设置
 type UsernameSettings struct {
-	// AllowUserApply 是否允许用户提交改名申请（false = 全局关闭，连请求都发不出去）
+	// AllowUserApply 是否允许用户提交改名申请
 	AllowUserApply bool `json:"allow_user_apply"`
 	// AllowAdminDirect 是否允许管理员直接改名（不经过申请流程）
 	AllowAdminDirect bool `json:"allow_admin_direct"`
+	// AllowUserWithdraw 是否允许用户撤回待审批的申请
+	AllowUserWithdraw bool `json:"allow_user_withdraw"`
 	// MinLength 用户名最小长度
 	MinLength int `json:"min_length"`
 	// MaxLength 用户名最大长度
@@ -15,10 +17,11 @@ type UsernameSettings struct {
 }
 
 var defaultUsernameSettings = UsernameSettings{
-	AllowUserApply:   true,
-	AllowAdminDirect: true,
-	MinLength:        3,
-	MaxLength:        20,
+	AllowUserApply:    true,
+	AllowAdminDirect:  true,
+	AllowUserWithdraw: true,
+	MinLength:         3,
+	MaxLength:         20,
 }
 
 func init() {
