@@ -7,6 +7,7 @@
 html[data-glass='on'] {
   /* iOS 系统蓝 */
   --glass-primary: #007aff;
+  --glass-primary-mid: rgba(0, 122, 255, 0.20);
   --glass-primary-soft: rgba(0, 122, 255, 0.14);
 
   /* 玻璃填充：几乎全透明 */
@@ -27,8 +28,8 @@ html[data-glass='on'].dark {
   --glass-dialog-fill: rgba(32, 32, 36, 0.82);
 }
 
-/* ---------- 背景：iOS 淡蓝 ---------- */
-html[data-glass='on'] body {
+/* ---------- 背景：iOS 淡蓝（有自定义背景图时让位）---------- */
+html[data-glass='on']:not([data-bg='custom']) body {
   background:
     radial-gradient(circle at 18% 10%, #d6e9fc 0%, transparent 55%),
     radial-gradient(circle at 84% 6%, #e3f0fe 0%, transparent 50%),
@@ -37,7 +38,7 @@ html[data-glass='on'] body {
   background-attachment: fixed;
 }
 
-html[data-glass='on'].dark body {
+html[data-glass='on'].dark:not([data-bg='custom']) body {
   background:
     radial-gradient(circle at 18% 10%, #12324f 0%, transparent 55%),
     radial-gradient(circle at 84% 6%, #1a3d5e 0%, transparent 50%),
@@ -153,7 +154,7 @@ html[data-glass='on'] [data-slot='sheet-overlay'] {
 
 /* ---------- 主色替换为 iOS 蓝 ---------- */
 html[data-glass='on'] {
-  --primary: oklch(0.62 0.19 250);
+  --primary: var(--glass-primary);
   --primary-foreground: oklch(1 0 0);
 }
 
@@ -234,7 +235,7 @@ html[data-glass='on'] [data-slot='select-trigger']:focus {
   box-shadow:
     inset 0 1px 2px rgba(255, 255, 255, 0.4),
     inset 0 -1px 1px rgba(0, 0, 0, 0.05),
-    0 0 0 3px rgba(0, 122, 255, 0.22) !important;
+    0 0 0 3px var(--glass-primary-soft) !important;
 }
 
 /* 按钮 */
@@ -251,18 +252,18 @@ html[data-glass='on'] button[data-slot='button']:not([data-variant='link']) {
 
 /* 主色按钮保持实心蓝 */
 html[data-glass='on'] button[data-slot='button'][data-variant='default'] {
-  background: linear-gradient(145deg, #0a84ff, #0071e3) !important;
+  background: var(--glass-primary) !important;
   color: #fff !important;
   box-shadow:
     inset 0 1px 1px rgba(255, 255, 255, 0.35),
-    0 4px 16px rgba(10, 132, 255, 0.32) !important;
+    0 4px 16px var(--glass-primary-soft) !important;
 }
 
 /* 侧边栏选中项：淡蓝胶囊 */
 html[data-glass='on'] [data-slot='sidebar-menu-button'][data-active='true'],
 html[data-glass='on'] [data-slot='sidebar-menu-button'][aria-current='page'] {
-  background: rgba(120, 185, 255, 0.2) !important;
-  color: #2e7fd4 !important;
+  background: var(--glass-primary-mid) !important;
+  color: var(--glass-primary) !important;
   border-radius: 999px !important;
   box-shadow:
     inset 0 1px 1px rgba(255, 255, 255, 0.8),

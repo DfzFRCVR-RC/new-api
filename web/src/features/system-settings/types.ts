@@ -162,6 +162,8 @@ export type SiteSettings = {
   'avatar.allow_base64': boolean
   'avatar.min_role': number
   'glass.enabled': boolean
+  'glass.accent': string
+  'glass.radius': number
   'appearance.background_image': string
   'appearance.background_opacity': number
   'appearance.background_blur': number

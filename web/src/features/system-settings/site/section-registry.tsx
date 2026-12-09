@@ -86,6 +86,8 @@ const SITE_SECTIONS = [
       <AppearanceSection
         defaults={{
           glass_theme: toBool(settings['glass.enabled'], false),
+          glass_accent: toStr(settings['glass.accent']) || '#007AFF',
+          glass_radius: toNum(settings['glass.radius'], 28),
           background_image: toStr(settings['appearance.background_image']),
           background_opacity: toNum(settings['appearance.background_opacity'], 1),
           background_blur: toNum(settings['appearance.background_blur'], 0),

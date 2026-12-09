@@ -12,6 +12,8 @@ import { useUpdateOption } from '../hooks/use-update-option'
 
 export type AppearanceValues = {
   glass_theme: boolean
+  glass_accent: string
+  glass_radius: number
   background_image: string
   background_opacity: number
   background_blur: number
@@ -25,6 +27,8 @@ export function AppearanceSection({ defaults }: { defaults: AppearanceValues }) 
   const updateOption = useUpdateOption()
 
   const [glassTheme, setGlassTheme] = useState(defaults.glass_theme ?? false)
+  const [accent, setAccent] = useState(defaults.glass_accent || '#007AFF')
+  const [radius, setRadius] = useState(String(defaults.glass_radius ?? 28))
   const [bg, setBg] = useState(defaults.background_image ?? '')
   const [opacity, setOpacity] = useState(String(defaults.background_opacity ?? 1))
   const [blur, setBlur] = useState(String(defaults.background_blur ?? 0))
@@ -34,6 +38,8 @@ export function AppearanceSection({ defaults }: { defaults: AppearanceValues }) 
 
   useEffect(() => {
     setGlassTheme(defaults.glass_theme ?? false)
+    setAccent(defaults.glass_accent || '#007AFF')
+    setRadius(String(defaults.glass_radius ?? 28))
     setBg(defaults.background_image ?? '')
     setOpacity(String(defaults.background_opacity ?? 1))
     setBlur(String(defaults.background_blur ?? 0))
@@ -55,6 +61,8 @@ export function AppearanceSection({ defaults }: { defaults: AppearanceValues }) 
     }
     try {
       await updateOption.mutateAsync({ key: 'glass.enabled', value: glassTheme, silent: true } as never)
+      await updateOption.mutateAsync({ key: 'glass.accent', value: accent, silent: true } as never)
+      await updateOption.mutateAsync({ key: 'glass.radius', value: Number(radius) || 28, silent: true } as never)
       await updateOption.mutateAsync({ key: 'appearance.background_image', value: bg.trim(), silent: true } as never)
       await updateOption.mutateAsync({ key: 'appearance.background_opacity', value: o, silent: true } as never)
       await updateOption.mutateAsync({ key: 'appearance.background_blur', value: Math.floor(b), silent: true } as never)
@@ -79,6 +87,63 @@ export function AppearanceSection({ defaults }: { defaults: AppearanceValues }) 
           </div>
           <Switch checked={glassTheme} onCheckedChange={setGlassTheme} />
         </div>
+
+        {glassTheme ? (
+          <div className='space-y-3 rounded-lg border p-3'>
+            <div className='space-y-2'>
+              <Label className='text-sm'>{t('主色调')}</Label>
+              <div className='flex flex-wrap items-center gap-2'>
+                {[
+                  { name: t('iOS 蓝'), color: '#007AFF' },
+                  { name: t('粉'), color: '#FF6B9D' },
+                  { name: t('紫'), color: '#A855F7' },
+                  { name: t('青'), color: '#06B6D4' },
+                  { name: t('绿'), color: '#34C759' },
+                  { name: t('橙'), color: '#FF9500' },
+                  { name: t('红'), color: '#FF3B30' },
+                  { name: t('灰'), color: '#8E8E93' },
+                ].map((c) => (
+                  <button
+                    key={c.color}
+                    type='button'
+                    onClick={() => setAccent(c.color)}
+                    title={c.name}
+                    className={`h-8 w-8 rounded-full transition-transform ${
+                      accent.toLowerCase() === c.color.toLowerCase()
+                        ? 'ring-2 ring-offset-2 ring-offset-background scale-110'
+                        : 'hover:scale-105'
+                    }`}
+                    style={{ backgroundColor: c.color, boxShadow: `0 2px 8px ${c.color}55` }}
+                  />
+                ))}
+                <div className='flex items-center gap-1.5'>
+                  <input
+                    type='color'
+                    value={accent}
+                    onChange={(e) => setAccent(e.target.value)}
+                    className='h-8 w-8 cursor-pointer rounded border-0 bg-transparent p-0'
+                  />
+                  <Input
+                    value={accent}
+                    onChange={(e) => setAccent(e.target.value)}
+                    className='h-8 w-28 font-mono text-xs'
+                    placeholder='#007AFF'
+                  />
+                </div>
+              </div>
+            </div>
+
+            <div className='space-y-1.5'>
+              <Label className='text-xs'>{t('圆角大小（px）')}</Label>
+              <Input
+                value={radius}
+                onChange={(e) => setRadius(e.target.value)}
+                className='h-8 w-24'
+                inputMode='numeric'
+              />
+            </div>
+          </div>
+        ) : null}
 
         <div className='space-y-3 border-t pt-4'>
           <p className='text-sm font-medium'>{t('背景图')}</p>

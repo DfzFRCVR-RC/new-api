@@ -65,6 +65,8 @@ func GetStatus(c *gin.Context) {
 		"theme":                       "default",
 		"system_name":                 common.SystemName,
 		"glass_theme": system_setting.GetGlassSettings().Enabled,
+		"glass_accent": system_setting.GetGlassSettings().Accent,
+		"glass_radius": system_setting.GetGlassSettings().Radius,
 		"appearance": gin.H{
 			"background_image":   system_setting.GetAppearanceSettings().BackgroundImage,
 			"background_opacity": system_setting.GetAppearanceSettings().BackgroundOpacity,

@@ -48,6 +48,8 @@ export interface SystemConfig {
     font_name?: string
   }
   glassTheme?: boolean
+  glassAccent?: string
+  glassRadius?: number
   systemName: string
   logo: string
   footerHtml?: string
