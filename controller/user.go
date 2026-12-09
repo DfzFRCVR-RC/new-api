@@ -797,6 +797,34 @@ func UpdateSelf(c *gin.Context) {
 			recordUserSecurityAudit(c, c.GetInt("id"), "user.password_change", map[string]any{"success": succeeded, "notification_failed": notificationFailed})
 		}()
 	}
+	// 头像更新（独立分支，优先处理）
+	if avatarVal, avatarExists := requestData["avatar"]; avatarExists && !passwordRequested {
+		userId := c.GetInt("id")
+		user, err := model.GetUserById(userId, false)
+		if err != nil {
+			common.ApiError(c, err)
+			return
+		}
+		avatarStr, ok := avatarVal.(string)
+		if !ok {
+			common.ApiErrorT(c, "Invalid avatar data")
+			return
+		}
+		// 权限与内容校验
+		if errMsg := model.CheckAvatarPermission(user, avatarStr); errMsg != "" {
+			common.ApiErrorT(c, errMsg)
+			return
+		}
+		currentSetting := user.GetSetting()
+		currentSetting.Avatar = avatarStr
+		if err := model.UpdateUserSetting(user.Id, currentSetting); err != nil {
+			common.ApiErrorT(c, "Update failed")
+			return
+		}
+		common.ApiSuccessT(c, "Avatar updated", nil)
+		return
+	}
+
 	// 检查是否是用户设置更新请求 (sidebar_modules 或 language)
 	if sidebarModules, sidebarExists := requestData["sidebar_modules"]; sidebarExists && !passwordRequested {
 		userId := c.GetInt("id")

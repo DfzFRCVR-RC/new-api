@@ -43,3 +43,23 @@ export function getUserAvatarStyle(name: string): UserAvatarStyle {
 export function getUserAvatarFallback(name: string): string {
   return name.trim().charAt(0).toUpperCase() || '?'
 }
+
+/**
+ * 从用户对象里取出自定义头像 URL。
+ * 支持 setting 为对象或 JSON 字符串两种形态。
+ */
+export function getUserAvatarUrl(user: unknown): string {
+  if (!user || typeof user !== 'object') return ''
+  const u = user as Record<string, unknown>
+  let setting = u.setting
+  if (typeof setting === 'string') {
+    try {
+      setting = JSON.parse(setting)
+    } catch {
+      return ''
+    }
+  }
+  if (!setting || typeof setting !== 'object') return ''
+  const avatar = (setting as Record<string, unknown>).avatar
+  return typeof avatar === 'string' ? avatar : ''
+}

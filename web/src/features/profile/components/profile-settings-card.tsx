@@ -24,6 +24,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { TitledCard } from '@/components/ui/titled-card'
 
 import type { UserProfile } from '../types'
+import { AvatarUploadCard } from './avatar-upload-card'
 import { NotificationTab } from './tabs/notification-tab'
 
 // ============================================================================
@@ -71,6 +72,10 @@ export function ProfileSettingsCard({
       iconTone='info'
       disableHoverEffect
     >
+      <div className='border-b p-3 sm:p-5'>
+        <p className='mb-3 text-sm font-medium'>{t('Avatar')}</p>
+        <AvatarUploadCard profile={profile} onUpdated={onProfileUpdate} />
+      </div>
       <NotificationTab
         profile={profile}
         onUpdate={onProfileUpdate}
