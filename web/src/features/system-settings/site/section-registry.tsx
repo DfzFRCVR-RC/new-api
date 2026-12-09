@@ -32,6 +32,36 @@ import { SidebarModulesSection } from '../maintenance/sidebar-modules-section'
 import type { SiteSettings } from '../types'
 import { createSectionRegistry } from '../utils/section-registry'
 
+
+/** 把字符串/布尔/数字安全转成布尔 */
+function toBool(v: unknown, fallback: boolean): boolean {
+  if (typeof v === 'boolean') return v
+  if (typeof v === 'number') return v !== 0
+  if (typeof v === 'string') {
+    const s = v.trim().toLowerCase()
+    if (s === 'true' || s === '1') return true
+    if (s === 'false' || s === '0' || s === '') return false
+  }
+  return fallback
+}
+
+/** 把字符串/数字安全转成数字 */
+function toNum(v: unknown, fallback: number): number {
+  if (typeof v === 'number' && Number.isFinite(v)) return v
+  if (typeof v === 'string' && v.trim() !== '') {
+    const n = Number(v)
+    if (Number.isFinite(n)) return n
+  }
+  return fallback
+}
+
+/** 转成字符串 */
+function toStr(v: unknown, fallback = ''): string {
+  if (typeof v === 'string') return v
+  if (v === null || v === undefined) return fallback
+  return String(v)
+}
+
 const SITE_SECTIONS = [
   {
     id: 'username',
@@ -39,11 +69,10 @@ const SITE_SECTIONS = [
     build: (settings: SiteSettings) => (
       <UsernameSection
         defaults={{
-          allow_user_apply: (settings['username.allow_user_apply'] as unknown as boolean) ?? true,
-          allow_admin_direct:
-            (settings['username.allow_admin_direct'] as unknown as boolean) ?? true,
-          min_length: (settings['username.min_length'] as unknown as number) ?? 3,
-          max_length: (settings['username.max_length'] as unknown as number) ?? 20,
+          allow_user_apply: toBool(settings['username.allow_user_apply'], true),
+          allow_admin_direct: toBool(settings['username.allow_admin_direct'], true),
+          min_length: toNum(settings['username.min_length'], 3),
+          max_length: toNum(settings['username.max_length'], 20),
         }}
       />
     ),
@@ -54,30 +83,28 @@ const SITE_SECTIONS = [
     build: (settings: SiteSettings) => (
       <AppearanceSection
         defaults={{
-          background_image: (settings['appearance.background_image'] as unknown as string) ?? '',
-          background_opacity:
-            (settings['appearance.background_opacity'] as unknown as number) ?? 1,
-          background_blur: (settings['appearance.background_blur'] as unknown as number) ?? 0,
-          background_fixed:
-            (settings['appearance.background_fixed'] as unknown as boolean) ?? true,
-          font_url: (settings['appearance.font_url'] as unknown as string) ?? '',
-          font_name: (settings['appearance.font_name'] as unknown as string) ?? '',
+          background_image: toStr(settings['appearance.background_image']),
+          background_opacity: toNum(settings['appearance.background_opacity'], 1),
+          background_blur: toNum(settings['appearance.background_blur'], 0),
+          background_fixed: toBool(settings['appearance.background_fixed'], true),
+          font_url: toStr(settings['appearance.font_url']),
+          font_name: toStr(settings['appearance.font_name']),
         }}
       />
     ),
   },
   {
     id: 'avatar',
-    titleKey: 'Avatar Settings',
+    titleKey: '头像设置',
     build: (settings: SiteSettings) => (
       <AvatarSection
         defaults={{
-          'avatar.enabled': settings['avatar.enabled'] as unknown as boolean,
-          'avatar.max_size_kb': settings['avatar.max_size_kb'] as unknown as number,
-          'avatar.allowed_groups': (settings['avatar.allowed_groups'] as unknown as string) ?? '',
-          'avatar.allowed_user_ids': (settings['avatar.allowed_user_ids'] as unknown as string) ?? '',
-          'avatar.denied_user_ids': (settings['avatar.denied_user_ids'] as unknown as string) ?? '',
-          'avatar.allow_base64': settings['avatar.allow_base64'] as unknown as boolean,
+          'avatar.enabled': toBool(settings['avatar.enabled'], true),
+          'avatar.max_size_kb': toNum(settings['avatar.max_size_kb'], 512),
+          'avatar.allowed_groups': toStr(settings['avatar.allowed_groups']),
+          'avatar.allowed_user_ids': toStr(settings['avatar.allowed_user_ids']),
+          'avatar.denied_user_ids': toStr(settings['avatar.denied_user_ids']),
+          'avatar.allow_base64': toBool(settings['avatar.allow_base64'], false),
         }}
       />
     ),

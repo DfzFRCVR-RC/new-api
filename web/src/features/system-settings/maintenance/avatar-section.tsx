@@ -83,11 +83,11 @@ export function AvatarSection({ defaults }: Props) {
       return
     }
     try {
-      await updateOption.mutateAsync({ key: 'avatar.enabled', value: enabled })
-      await updateOption.mutateAsync({ key: 'avatar.max_size_kb', value: Math.floor(n) })
-      await updateOption.mutateAsync({ key: 'avatar.allowed_groups', value: groups.join(',') })
-      await updateOption.mutateAsync({ key: 'avatar.allowed_user_ids', value: allowIds.join(',') })
-      await updateOption.mutateAsync({ key: 'avatar.denied_user_ids', value: denyIds.join(',') })
+      await updateOption.mutateAsync({ key: 'avatar.enabled', value: enabled, silent: true } as never)
+      await updateOption.mutateAsync({ key: 'avatar.max_size_kb', value: Math.floor(n), silent: true } as never)
+      await updateOption.mutateAsync({ key: 'avatar.allowed_groups', value: groups.join(','), silent: true } as never)
+      await updateOption.mutateAsync({ key: 'avatar.allowed_user_ids', value: allowIds.join(','), silent: true } as never)
+      await updateOption.mutateAsync({ key: 'avatar.denied_user_ids', value: denyIds.join(',') } as never)
       toast.success(t('已保存'))
     } catch {
       toast.error(t('保存失败'))

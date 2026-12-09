@@ -51,12 +51,12 @@ export function AppearanceSection({ defaults }: { defaults: AppearanceValues }) 
       return
     }
     try {
-      await updateOption.mutateAsync({ key: 'appearance.background_image', value: bg.trim() })
-      await updateOption.mutateAsync({ key: 'appearance.background_opacity', value: o })
-      await updateOption.mutateAsync({ key: 'appearance.background_blur', value: Math.floor(b) })
-      await updateOption.mutateAsync({ key: 'appearance.background_fixed', value: fixed })
-      await updateOption.mutateAsync({ key: 'appearance.font_url', value: fontUrl.trim() })
-      await updateOption.mutateAsync({ key: 'appearance.font_name', value: fontName.trim() })
+      await updateOption.mutateAsync({ key: 'appearance.background_image', value: bg.trim(), silent: true } as never)
+      await updateOption.mutateAsync({ key: 'appearance.background_opacity', value: o, silent: true } as never)
+      await updateOption.mutateAsync({ key: 'appearance.background_blur', value: Math.floor(b), silent: true } as never)
+      await updateOption.mutateAsync({ key: 'appearance.background_fixed', value: fixed, silent: true } as never)
+      await updateOption.mutateAsync({ key: 'appearance.font_url', value: fontUrl.trim(), silent: true } as never)
+      await updateOption.mutateAsync({ key: 'appearance.font_name', value: fontName.trim() } as never)
       toast.success(t('已保存，刷新页面生效'))
     } catch {
       toast.error(t('保存失败'))

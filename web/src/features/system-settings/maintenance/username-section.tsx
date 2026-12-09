@@ -45,10 +45,10 @@ export function UsernameSection({ defaults }: { defaults: UsernameValues }) {
       return
     }
     try {
-      await updateOption.mutateAsync({ key: 'username.allow_user_apply', value: allowApply })
-      await updateOption.mutateAsync({ key: 'username.allow_admin_direct', value: allowAdmin })
-      await updateOption.mutateAsync({ key: 'username.min_length', value: mn })
-      await updateOption.mutateAsync({ key: 'username.max_length', value: mx })
+      await updateOption.mutateAsync({ key: 'username.allow_user_apply', value: allowApply, silent: true } as never)
+      await updateOption.mutateAsync({ key: 'username.allow_admin_direct', value: allowAdmin, silent: true } as never)
+      await updateOption.mutateAsync({ key: 'username.min_length', value: mn, silent: true } as never)
+      await updateOption.mutateAsync({ key: 'username.max_length', value: mx } as never)
       toast.success(t('已保存'))
     } catch {
       toast.error(t('保存失败'))

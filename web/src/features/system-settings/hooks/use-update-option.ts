@@ -58,6 +58,7 @@ export function useUpdateOption() {
     mutationFn: async (request: UpdateOptionRequest) =>
       requireServerSuccess(await updateSystemOption(request)),
     onSuccess: (data, variables) => {
+      const silent = (variables as UpdateOptionRequest & { silent?: boolean }).silent === true
       if (data.success) {
         // Always refresh system-options
         queryClient.invalidateQueries({ queryKey: ['system-options'] })
@@ -72,7 +73,7 @@ export function useUpdateOption() {
           }
         }
 
-        toast.success(i18next.t('Setting updated successfully'))
+        if (!silent) toast.success(i18next.t('Setting updated successfully'))
       } else {
         handleServerError(data, i18next.t('Failed to update setting'))
       }
