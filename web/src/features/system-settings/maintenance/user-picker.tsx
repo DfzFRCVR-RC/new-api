@@ -83,6 +83,8 @@ export function UserPicker({ value, onChange, knownUsers = {} }: Props) {
 
   const remove = (id: number) => onChange(value.filter((x) => x !== id))
 
+  const clearAll = () => onChange([])
+
   return (
     <div className='space-y-2'>
       <div className='flex gap-2'>
@@ -104,6 +106,11 @@ export function UserPicker({ value, onChange, knownUsers = {} }: Props) {
         {results.length > 0 ? (
           <Button type='button' size='sm' variant='ghost' onClick={addAll}>
             {t('全部添加')}
+          </Button>
+        ) : null}
+        {value.length > 0 ? (
+          <Button type='button' size='sm' variant='ghost' onClick={clearAll}>
+            {t('全部清除')}
           </Button>
         ) : null}
       </div>

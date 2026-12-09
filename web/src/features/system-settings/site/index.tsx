@@ -38,6 +38,25 @@ const defaultSiteSettings: SiteSettings = {
   'legal.privacy_policy': '',
   HeaderNavModules: '',
   SidebarModulesAdmin: '',
+  // 头像设置
+  'avatar.enabled': true,
+  'avatar.max_size_kb': 512,
+  'avatar.allowed_groups': '',
+  'avatar.allowed_user_ids': '',
+  'avatar.denied_user_ids': '',
+  'avatar.allow_base64': false,
+  // 用户名设置
+  'username.allow_user_apply': true,
+  'username.allow_admin_direct': true,
+  'username.min_length': 3,
+  'username.max_length': 20,
+  // 外观设置
+  'appearance.background_image': '',
+  'appearance.background_opacity': 1,
+  'appearance.background_blur': 0,
+  'appearance.background_fixed': true,
+  'appearance.font_url': '',
+  'appearance.font_name': '',
 }
 
 export function SiteSettings() {

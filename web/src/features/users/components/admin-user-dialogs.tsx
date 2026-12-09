@@ -41,7 +41,15 @@ export function AdminChangeUsernameDialog({ open, onOpenChange, userId, username
     }
     setBusy(true)
     try {
-      await api.post('/api/user/username/change', { user_id: userId, new_username: v })
+      const res = await api.post('/api/user/username/change', {
+        user_id: userId,
+        new_username: v,
+      })
+      const body = res.data as { success?: boolean; message?: string }
+      if (body.success === false) {
+        toast.error(body.message || t('修改失败'))
+        return
+      }
       toast.success(t('用户名已修改'))
       onOpenChange(false)
       onDone()
@@ -121,7 +129,12 @@ export function AdminSetAvatarDialog({ open, onOpenChange, userId, username, onD
   const submit = async (avatar: string) => {
     setBusy(true)
     try {
-      await api.post('/api/user/avatar/set', { user_id: userId, avatar })
+      const res = await api.post('/api/user/avatar/set', { user_id: userId, avatar })
+      const body = res.data as { success?: boolean; message?: string }
+      if (body.success === false) {
+        toast.error(body.message || t('操作失败'))
+        return
+      }
       toast.success(avatar ? t('头像已设置') : t('头像已清除'))
       onOpenChange(false)
       onDone()
