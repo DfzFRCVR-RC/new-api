@@ -31,6 +31,7 @@ import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 
 import { useOAuthLogin } from '../hooks/use-oauth-login'
+import { TelegramBotLoginDialog } from './telegram-bot-login-dialog'
 import type { SystemStatus } from '../types'
 
 type OAuthProvidersProps = {
