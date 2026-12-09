@@ -26,6 +26,7 @@ import { TitledCard } from '@/components/ui/titled-card'
 import type { UserProfile } from '../types'
 import { AvatarUploadCard } from './avatar-upload-card'
 import { ProfileInfoCard } from './profile-info-card'
+import { UsernameApplyCard } from './username-apply-card'
 import { NotificationTab } from './tabs/notification-tab'
 
 // ============================================================================
@@ -80,6 +81,10 @@ export function ProfileSettingsCard({
       <div className='border-b p-3 sm:p-5'>
         <p className='mb-3 text-sm font-medium'>{t('显示名')}</p>
         <ProfileInfoCard profile={profile} onUpdated={onProfileUpdate} />
+      </div>
+      <div className='border-b p-3 sm:p-5'>
+        <p className='mb-3 text-sm font-medium'>{t('用户名修改申请')}</p>
+        <UsernameApplyCard username={profile?.username} />
       </div>
       <NotificationTab
         profile={profile}

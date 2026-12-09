@@ -37,6 +37,7 @@ import {
   Users,
   Wallet,
   Workflow,
+  UserCog,
 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
@@ -147,6 +148,11 @@ export function useSidebarData(badges: SidebarBadges = {}): SidebarData {
             title: t('Users'),
             url: '/users',
             icon: Users,
+          },
+          {
+            title: t('用户名申请'),
+            url: '/username-requests',
+            icon: UserCog,
           },
           {
             title: t('Redemption Codes'),

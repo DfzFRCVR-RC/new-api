@@ -1,0 +1,244 @@
+package controller
+
+import (
+	"net/http"
+	"strings"
+	"unicode/utf8"
+
+	"github.com/QuantumNous/new-api/common"
+	"github.com/QuantumNous/new-api/model"
+	"github.com/QuantumNous/new-api/setting/system_setting"
+	"github.com/gin-gonic/gin"
+)
+
+// validateUsername 校验用户名格式
+func validateUsername(name string) string {
+	cfg := system_setting.GetUsernameSettings()
+	name = strings.TrimSpace(name)
+	if name == "" {
+		return "用户名不能为空"
+	}
+	n := utf8.RuneCountInString(name)
+	minLen := cfg.MinLength
+	if minLen <= 0 {
+		minLen = 3
+	}
+	maxLen := cfg.MaxLength
+	if maxLen <= 0 {
+		maxLen = 20
+	}
+	if n < minLen {
+		return "用户名太短"
+	}
+	if n > maxLen {
+		return "用户名太长"
+	}
+	for _, r := range name {
+		if !(r == '_' || r == '-' || r == '.' ||
+			(r >= '0' && r <= '9') ||
+			(r >= 'a' && r <= 'z') ||
+			(r >= 'A' && r <= 'Z') ||
+			(r >= 0x4e00 && r <= 0x9fa5)) {
+			return "用户名只能包含字母、数字、中文、下划线、点和短横线"
+		}
+	}
+	return ""
+}
+
+type usernameApplyRequest struct {
+	NewUsername string `json:"new_username"`
+	Reason      string `json:"reason"`
+}
+
+// ApplyUsernameChange 用户提交改名申请
+func ApplyUsernameChange(c *gin.Context) {
+	cfg := system_setting.GetUsernameSettings()
+	if !cfg.AllowUserApply {
+		common.ApiErrorT(c, "管理员已关闭改名申请")
+		return
+	}
+
+	var req usernameApplyRequest
+	if err := common.DecodeJson(c.Request.Body, &req); err != nil {
+		common.ApiErrorT(c, "Invalid parameters")
+		return
+	}
+
+	newName := strings.TrimSpace(req.NewUsername)
+	if msg := validateUsername(newName); msg != "" {
+		common.ApiErrorT(c, msg)
+		return
+	}
+
+	userId := c.GetInt("id")
+
+	// 不能和当前用户名相同
+	user, err := model.GetUserById(userId, false)
+	if err != nil {
+		common.ApiError(c, err)
+		return
+	}
+	if strings.EqualFold(user.Username, newName) {
+		common.ApiErrorT(c, "新用户名与当前用户名相同")
+		return
+	}
+
+	// 是否有待审批申请
+	pending, err := model.HasPendingUsernameRequest(userId)
+	if err != nil {
+		common.ApiError(c, err)
+		return
+	}
+	if pending {
+		common.ApiErrorT(c, "你已有一条待审批的申请，请等待处理")
+		return
+	}
+
+	// 用户名是否被占用（含已删除用户，防止混淆）
+	exists, err := model.CheckUserExistOrDeleted(newName, "")
+	if err != nil {
+		common.ApiError(c, err)
+		return
+	}
+	if exists {
+		common.ApiErrorT(c, "该用户名已被占用")
+		return
+	}
+
+	reqRow := &model.UsernameRequest{
+		UserId:      userId,
+		OldUsername: user.Username,
+		NewUsername: newName,
+		Reason:      strings.TrimSpace(req.Reason),
+		Status:      model.UsernameRequestPending,
+	}
+	if err := model.CreateUsernameRequest(reqRow); err != nil {
+		common.ApiError(c, err)
+		return
+	}
+	common.ApiSuccessT(c, "申请已提交", gin.H{"id": reqRow.Id})
+}
+
+// GetMyUsernameRequest 查自己的申请状态
+func GetMyUsernameRequest(c *gin.Context) {
+	userId := c.GetInt("id")
+	pending, err := model.HasPendingUsernameRequest(userId)
+	if err != nil {
+		common.ApiError(c, err)
+		return
+	}
+	cfg := system_setting.GetUsernameSettings()
+	common.ApiSuccess(c, gin.H{
+		"pending":          pending,
+		"allow_user_apply": cfg.AllowUserApply,
+		"min_length":       cfg.MinLength,
+		"max_length":       cfg.MaxLength,
+	})
+}
+
+// ListUsernameRequests 管理员：列出待审批申请
+func ListUsernameRequests(c *gin.Context) {
+	list, err := model.GetPendingUsernameRequests()
+	if err != nil {
+		common.ApiError(c, err)
+		return
+	}
+	common.ApiSuccess(c, list)
+}
+
+type reviewUsernameRequest struct {
+	Id         int    `json:"id"`
+	Approve    bool   `json:"approve"`
+	ReviewNote string `json:"review_note"`
+}
+
+// ReviewUsernameRequest 管理员：审批申请
+func ReviewUsernameRequest(c *gin.Context) {
+	var req reviewUsernameRequest
+	if err := common.DecodeJson(c.Request.Body, &req); err != nil {
+		common.ApiErrorT(c, "Invalid parameters")
+		return
+	}
+
+	row, err := model.GetUsernameRequestById(req.Id)
+	if err != nil {
+		common.ApiErrorT(c, "申请不存在")
+		return
+	}
+	if row.Status != model.UsernameRequestPending {
+		common.ApiErrorT(c, "该申请已处理")
+		return
+	}
+
+	reviewerId := c.GetInt("id")
+
+	if req.Approve {
+		// 再次校验唯一性（期间可能被抢注）
+		exists, err := model.CheckUserExistOrDeleted(row.NewUsername, "")
+		if err != nil {
+			common.ApiError(c, err)
+			return
+		}
+		if exists {
+			row.Status = model.UsernameRequestRejected
+			row.ReviewerId = reviewerId
+			row.ReviewNote = "用户名已被占用"
+			_ = model.UpdateUsernameRequest(row)
+			common.ApiErrorT(c, "该用户名已被占用，已自动拒绝")
+			return
+		}
+		if err := model.ChangeUsername(row.UserId, row.NewUsername); err != nil {
+			common.ApiError(c, err)
+			return
+		}
+		row.Status = model.UsernameRequestApproved
+	} else {
+		row.Status = model.UsernameRequestRejected
+	}
+
+	row.ReviewerId = reviewerId
+	row.ReviewNote = strings.TrimSpace(req.ReviewNote)
+	if err := model.UpdateUsernameRequest(row); err != nil {
+		common.ApiError(c, err)
+		return
+	}
+	common.ApiSuccessT(c, "已处理", nil)
+}
+
+type adminChangeUsernameRequest struct {
+	UserId      int    `json:"user_id"`
+	NewUsername string `json:"new_username"`
+}
+
+// AdminChangeUsername 管理员：直接改用户名
+func AdminChangeUsername(c *gin.Context) {
+	cfg := system_setting.GetUsernameSettings()
+	if !cfg.AllowAdminDirect {
+		common.ApiErrorT(c, "管理员直接改名已关闭")
+		return
+	}
+
+	var req adminChangeUsernameRequest
+	if err := common.DecodeJson(c.Request.Body, &req); err != nil {
+		common.ApiErrorT(c, "Invalid parameters")
+		return
+	}
+	if req.UserId <= 0 {
+		common.ApiErrorT(c, "用户不存在")
+		return
+	}
+	newName := strings.TrimSpace(req.NewUsername)
+	if msg := validateUsername(newName); msg != "" {
+		common.ApiErrorT(c, msg)
+		return
+	}
+	if _, err := model.GetUserById(req.UserId, false); err != nil {
+		common.ApiErrorT(c, "用户不存在")
+		return
+	}
+	if err := model.ChangeUsername(req.UserId, newName); err != nil {
+		common.ApiError(c, err)
+		return
+	}
+	c.JSON(http.StatusOK, gin.H{"success": true, "message": "用户名已修改"})
+}
