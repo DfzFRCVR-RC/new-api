@@ -65,6 +65,10 @@ func GetStatus(c *gin.Context) {
 		"theme":                       "default",
 		"system_name":                 common.SystemName,
 		"glass_theme": system_setting.GetGlassSettings().Enabled,
+		"telegram_bot_login": func() bool {
+			b := system_setting.GetTelegramBotSettings()
+			return b.Enabled && b.LoginEnabled
+		}(),
 		"glass_accent": system_setting.GetGlassSettings().Accent,
 		"glass_radius": system_setting.GetGlassSettings().Radius,
 		"appearance": gin.H{

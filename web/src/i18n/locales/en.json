@@ -7994,6 +7994,20 @@
     "等待绑定中，成功后会自动关闭": "Waiting for binding; closes automatically on success",
     "绑定成功！": "Bound successfully!",
     "允许机器人登录网页": "Allow bot login for the web",
-    "开启后登录页可用「Telegram 登录」：输入用户名或邮箱，验证码会发到已绑定的机器人": "When on, the login page offers Telegram login: enter your username or email and the code is sent to your bound bot."
+    "开启后登录页可用「Telegram 登录」：输入用户名或邮箱，验证码会发到已绑定的机器人": "When on, the login page offers Telegram login: enter your username or email and the code is sent to your bound bot.",
+    "Telegram 机器人登录": "Telegram Bot Login",
+    "使用 Telegram 机器人登录": "Sign in with Telegram Bot",
+    "用户名或邮箱": "Username or email",
+    "输入你的用户名或邮箱": "Enter your username or email",
+    "验证码会发送到你已绑定的 Telegram 机器人": "The code is sent to your bound Telegram bot",
+    "验证码": "Verification code",
+    "打开 Telegram 查看机器人发来的 6 位验证码，5 分钟内有效": "Open Telegram to see the 6-digit code from the bot. Valid for 5 minutes.",
+    "发送验证码": "Send code",
+    "登录": "Sign in",
+    "请输入用户名或邮箱": "Please enter your username or email",
+    "请输入 6 位验证码": "Please enter the 6-digit code",
+    "验证码已发送到你的 Telegram": "Code sent to your Telegram",
+    "发送失败": "Failed to send",
+    "验证失败": "Verification failed"
   }
 }

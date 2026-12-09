@@ -17,6 +17,7 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 For commercial licensing, please contact support@quantumnous.com
 */
 import type { ReactNode } from 'react'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import {
@@ -69,6 +70,8 @@ export function OAuthProviders({
     handleTelegramLogin,
     handleCustomOAuthLogin,
   } = useOAuthLogin(status, redirectTo)
+
+  const [tgBotOpen, setTgBotOpen] = useState(false)
 
   const providerButtons: ProviderButton[] = []
 
@@ -130,6 +133,16 @@ export function OAuthProviders({
     })
   }
 
+  // Telegram 机器人登录
+  if ((status as { telegram_bot_login?: boolean } | undefined)?.telegram_bot_login) {
+    providerButtons.push({
+      key: 'telegram-bot',
+      label: t('使用 Telegram 机器人登录'),
+      onClick: () => setTgBotOpen(true),
+      icon: <IconTelegram data-icon='inline-start' />,
+    })
+  }
+
   // Custom OAuth providers
   const customProviders = status?.custom_oauth_providers
   if (customProviders && customProviders.length > 0) {
@@ -174,6 +187,12 @@ export function OAuthProviders({
           )
         )}
       </div>
+
+      <TelegramBotLoginDialog
+        open={tgBotOpen}
+        onOpenChange={setTgBotOpen}
+        onSuccess={() => window.location.reload()}
+      />
     </div>
   )
 }
