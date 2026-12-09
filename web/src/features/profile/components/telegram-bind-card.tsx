@@ -31,6 +31,7 @@ export function TelegramBindCard() {
   const [codeOpen, setCodeOpen] = useState(false)
   const [code, setCode] = useState('')
   const [expiresIn, setExpiresIn] = useState(0)
+  const [expireAt, setExpireAt] = useState(0)
   const [countdown, setCountdown] = useState(0)
   const [confirmUnbind, setConfirmUnbind] = useState(false)
 
@@ -54,9 +55,12 @@ export function TelegramBindCard() {
   useEffect(() => {
     if (!codeOpen) return
 
-    const timer = setInterval(() => {
-      setCountdown((prev) => (prev > 0 ? prev - 1 : 0))
-    }, 1000)
+    const tick = () => {
+      const left = Math.max(0, Math.round((expireAt - Date.now()) / 1000))
+      setCountdown(left)
+    }
+    tick()
+    const timer = setInterval(tick, 1000)
 
     const poller = setInterval(async () => {
       try {
@@ -78,7 +82,7 @@ export function TelegramBindCard() {
       clearInterval(timer)
       clearInterval(poller)
     }
-  }, [codeOpen])
+  }, [codeOpen, expireAt])
 
   const genCode = async () => {
     setBusy(true)
@@ -92,6 +96,7 @@ export function TelegramBindCard() {
       setCode(body.data?.code || '')
       const ttl = body.data?.expires_in || 300
       setExpiresIn(ttl)
+      setExpireAt(Date.now() + ttl * 1000)
       setCountdown(ttl)
       setCodeOpen(true)
     } catch (err) {

@@ -31,16 +31,20 @@ export function TelegramBotLoginDialog({ open, onOpenChange, redirectTo }: Props
   const [code, setCode] = useState('')
   const [challenge, setChallenge] = useState('')
   const [busy, setBusy] = useState(false)
+  const [expireAt, setExpireAt] = useState(0)
   const [countdown, setCountdown] = useState(0)
 
-  // 验证码倒计时
+  // 验证码倒计时：基于结束时间戳计算，切后台也能正确剩余
   useEffect(() => {
-    if (step !== 'code' || countdown <= 0) return
-    const timer = setInterval(() => {
-      setCountdown((v) => (v > 0 ? v - 1 : 0))
-    }, 1000)
+    if (step !== 'code' || !expireAt) return
+    const tick = () => {
+      const left = Math.max(0, Math.round((expireAt - Date.now()) / 1000))
+      setCountdown(left)
+    }
+    tick()
+    const timer = setInterval(tick, 1000)
     return () => clearInterval(timer)
-  }, [step, countdown > 0])
+  }, [step, expireAt])
 
   const reset = () => {
     setStep('account')
@@ -75,6 +79,7 @@ export function TelegramBotLoginDialog({ open, onOpenChange, redirectTo }: Props
         return
       }
       setChallenge(body.data?.challenge || '')
+      setExpireAt(Date.now() + 300 * 1000)
       setCountdown(300)
       setStep('code')
       toast.success(t('验证码已发送到你的 Telegram'))
