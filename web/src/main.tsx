@@ -29,6 +29,7 @@ import { createAppQueryClient } from '@/lib/query-client'
 import { readCachedStatus, statusQueryOptions } from '@/lib/status-query'
 
 import { DirectionProvider } from './context/direction-provider'
+import { AppearanceInjector } from './components/appearance-injector'
 import { FontProvider } from './context/font-provider'
 import { ThemeProvider } from './context/theme-provider'
 import './i18n/config'
@@ -106,6 +107,7 @@ if (!rootElement.innerHTML) {
     <StrictMode>
       <QueryClientProvider client={queryClient}>
         <ThemeProvider>
+          <AppearanceInjector />
           <FontProvider>
             <DirectionProvider>
               <RouterProvider router={router} />

@@ -160,6 +160,13 @@ export type SiteSettings = {
   'avatar.allowed_user_ids': string
   'avatar.denied_user_ids': string
   'avatar.allow_base64': boolean
+  'appearance.background_image': string
+  'appearance.background_opacity': number
+  'appearance.background_blur': number
+  'appearance.background_fixed': boolean
+  'appearance.font_family': string
+  'appearance.font_url': string
+  'appearance.font_weight': string
 }
 
 export type AvatarSettings = {

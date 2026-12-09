@@ -25,6 +25,9 @@ import { useStatus } from '@/hooks/use-status'
 import { useSystemConfig } from '@/hooks/use-system-config'
 import { cn } from '@/lib/utils'
 
+/** 项目仓库地址（指向本 fork） */
+const PROJECT_REPO_URL = 'https://github.com/DfzFRCVR-RC/new-api'
+
 interface FooterLink {
   text: string
   href: string
@@ -130,7 +133,7 @@ function ProjectAttribution(props: { currentYear: number; inline?: boolean }) {
     <span className='text-muted-foreground/45'>
       &copy; {props.currentYear}{' '}
       <a
-        href='https://github.com/QuantumNous/new-api'
+        href={PROJECT_REPO_URL}
         target='_blank'
         rel='noopener noreferrer'
         className='text-foreground/70 hover:text-foreground font-medium transition-colors'

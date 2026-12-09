@@ -17,6 +17,7 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 For commercial licensing, please contact support@quantumnous.com
 */
 import { SystemInfoSection } from '../general/system-info-section'
+import { AppearanceSection } from '../maintenance/appearance-section'
 import { AvatarSection } from '../maintenance/avatar-section'
 import {
   parseHeaderNavModules,
@@ -31,6 +32,25 @@ import type { SiteSettings } from '../types'
 import { createSectionRegistry } from '../utils/section-registry'
 
 const SITE_SECTIONS = [
+  {
+    id: 'appearance',
+    titleKey: '外观自定义',
+    build: (settings: SiteSettings) => (
+      <AppearanceSection
+        defaults={{
+          background_image: (settings['appearance.background_image'] as unknown as string) ?? '',
+          background_opacity:
+            (settings['appearance.background_opacity'] as unknown as number) ?? 1,
+          background_blur: (settings['appearance.background_blur'] as unknown as number) ?? 0,
+          background_fixed:
+            (settings['appearance.background_fixed'] as unknown as boolean) ?? true,
+          font_family: (settings['appearance.font_family'] as unknown as string) ?? '',
+          font_url: (settings['appearance.font_url'] as unknown as string) ?? '',
+          font_weight: (settings['appearance.font_weight'] as unknown as string) ?? '',
+        }}
+      />
+    ),
+  },
   {
     id: 'avatar',
     titleKey: 'Avatar Settings',
