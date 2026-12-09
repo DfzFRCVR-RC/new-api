@@ -162,7 +162,7 @@ func TelegramBotLoginVerify(c *gin.Context) {
 	delete(tgLoginStore, req.Challenge)
 	tgLoginStoreMu.Unlock()
 
-	// 签发登录会话（与密码登录同一套）
+	// 签发登录会话：Telegram 已验证过身份，跳过二次验证直接签发
 	user, err := model.GetUserById(ch.UserId, true)
 	if err != nil {
 		common.ApiErrorT(c, "用户不存在")
@@ -172,5 +172,5 @@ func TelegramBotLoginVerify(c *gin.Context) {
 		common.ApiErrorT(c, "账号已被禁用")
 		return
 	}
-	setupLogin(user, nil, c)
+	setupLoginAtAuthVersion(user, user.AuthVersion, c)
 }

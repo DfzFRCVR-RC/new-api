@@ -15,7 +15,8 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { api } from '@/lib/api'
 
-import { useAuthRedirect } from '../hooks/use-auth-redirect'
+import { applyAuthBundle, isAuthBundle } from '@/lib/api'
+import { useAuthStore } from '@/stores/auth-store'
 
 interface Props {
   open: boolean
@@ -25,7 +26,7 @@ interface Props {
 
 export function TelegramBotLoginDialog({ open, onOpenChange, redirectTo }: Props) {
   const { t } = useTranslation()
-  const { handleLoginResult } = useAuthRedirect()
+
   const [step, setStep] = useState<'account' | 'code'>('account')
   const [account, setAccount] = useState('')
   const [code, setCode] = useState('')
@@ -105,13 +106,20 @@ export function TelegramBotLoginDialog({ open, onOpenChange, redirectTo }: Props
         challenge,
         code: c,
       })
-      // 后端 setupLogin 已签发会话，直接交给统一处理
-      const ok = await handleLoginResult(res.data, redirectTo)
-      if (!ok) {
-        toast.error(t('登录失败'))
+      // 后端 setupLogin 已签发会话，直接应用并跳转
+      const body = res.data as { success?: boolean; message?: string; data?: unknown }
+      if (body.success === false) {
+        toast.error(body.message || t('验证失败'))
         return
       }
+      if (!isAuthBundle(body.data)) {
+        toast.error(t('验证失败'))
+        return
+      }
+      applyAuthBundle(body.data)
       close(false)
+      const target = redirectTo || '/dashboard'
+      window.location.href = target
     } catch (err) {
       const msg =
         (err as { response?: { data?: { message?: string } } })?.response?.data?.message ||
