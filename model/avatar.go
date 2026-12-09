@@ -13,8 +13,10 @@ func CheckAvatarPermission(user *User, avatar string) string {
 	cfg := system_setting.GetAvatarSettings()
 
 	// 1. 全局开关
+	// 关闭时：已有头像保持不变（不清除），但任何人都不能再改（含清除）
+	// 管理员通过后台直接写数据库/API 可绕过，用于代用户设置
 	if !cfg.Enabled {
-		return "头像自定义功能已关闭"
+		return "头像自定义功能已关闭，如需修改请联系管理员"
 	}
 
 	// 2. 黑名单优先

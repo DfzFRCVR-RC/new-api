@@ -17,6 +17,7 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 For commercial licensing, please contact support@quantumnous.com
 */
 import { SystemInfoSection } from '../general/system-info-section'
+import { AvatarSection } from '../maintenance/avatar-section'
 import {
   parseHeaderNavModules,
   parseSidebarModulesAdmin,
@@ -30,6 +31,22 @@ import type { SiteSettings } from '../types'
 import { createSectionRegistry } from '../utils/section-registry'
 
 const SITE_SECTIONS = [
+  {
+    id: 'avatar',
+    titleKey: 'Avatar Settings',
+    build: (settings: SiteSettings) => (
+      <AvatarSection
+        defaults={{
+          'avatar.enabled': settings['avatar.enabled'] as unknown as boolean,
+          'avatar.max_size_kb': settings['avatar.max_size_kb'] as unknown as number,
+          'avatar.allowed_groups': (settings['avatar.allowed_groups'] as unknown as string) ?? '',
+          'avatar.allowed_user_ids': (settings['avatar.allowed_user_ids'] as unknown as string) ?? '',
+          'avatar.denied_user_ids': (settings['avatar.denied_user_ids'] as unknown as string) ?? '',
+          'avatar.allow_base64': settings['avatar.allow_base64'] as unknown as boolean,
+        }}
+      />
+    ),
+  },
   {
     id: 'system-info',
     titleKey: 'System Information',

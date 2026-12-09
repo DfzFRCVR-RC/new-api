@@ -242,3 +242,45 @@ func AdminChangeUsername(c *gin.Context) {
 	}
 	c.JSON(http.StatusOK, gin.H{"success": true, "message": "用户名已修改"})
 }
+
+type adminSetAvatarRequest struct {
+	UserId int    `json:"user_id"`
+	Avatar string `json:"avatar"`
+}
+
+// AdminSetUserAvatar 管理员：直接设置/清除某个用户的头像（绕过全局开关与分组限制）
+func AdminSetUserAvatar(c *gin.Context) {
+	var req adminSetAvatarRequest
+	if err := common.DecodeJson(c.Request.Body, &req); err != nil {
+		common.ApiErrorT(c, "Invalid parameters")
+		return
+	}
+	if req.UserId <= 0 {
+		common.ApiErrorT(c, "用户不存在")
+		return
+	}
+	u, err := model.GetUserById(req.UserId, false)
+	if err != nil {
+		common.ApiErrorT(c, "用户不存在")
+		return
+	}
+	avatar := strings.TrimSpace(req.Avatar)
+	if avatar != "" {
+		lower := strings.ToLower(avatar)
+		if !strings.HasPrefix(lower, "http://") && !strings.HasPrefix(lower, "https://") {
+			common.ApiErrorT(c, "头像必须是 http(s) 链接")
+			return
+		}
+		if len(avatar) > 2048 {
+			common.ApiErrorT(c, "头像链接过长")
+			return
+		}
+	}
+	settings := u.GetSetting()
+	settings.Avatar = avatar
+	if err := model.UpdateUserSetting(u.Id, settings); err != nil {
+		common.ApiError(c, err)
+		return
+	}
+	common.ApiSuccessT(c, "已更新", nil)
+}

@@ -171,6 +171,7 @@ func SetApiRouter(router *gin.Engine) {
 				adminRoute.GET("/username/requests", controller.ListUsernameRequests)
 				adminRoute.POST("/username/review", controller.ReviewUsernameRequest)
 				adminRoute.POST("/username/change", controller.AdminChangeUsername)
+				adminRoute.POST("/avatar/set", controller.AdminSetUserAvatar)
 
 				// Admin 2FA routes
 				adminRoute.GET("/2fa/stats", controller.Admin2FAStats)

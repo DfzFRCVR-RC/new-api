@@ -154,6 +154,21 @@ export type SiteSettings = {
   'legal.privacy_policy': string
   HeaderNavModules: string
   SidebarModulesAdmin: string
+  'avatar.enabled': boolean
+  'avatar.max_size_kb': number
+  'avatar.allowed_groups': string
+  'avatar.allowed_user_ids': string
+  'avatar.denied_user_ids': string
+  'avatar.allow_base64': boolean
+}
+
+export type AvatarSettings = {
+  'avatar.enabled': boolean
+  'avatar.max_size_kb': number
+  'avatar.allowed_groups': string
+  'avatar.allowed_user_ids': string
+  'avatar.denied_user_ids': string
+  'avatar.allow_base64': boolean
 }
 
 export type AuthSettings = {
