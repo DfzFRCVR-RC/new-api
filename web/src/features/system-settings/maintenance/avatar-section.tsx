@@ -6,22 +6,34 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Switch } from '@/components/ui/switch'
+import { api } from '@/lib/api'
 
 import { SettingsSection } from '../components/settings-section'
 import { useUpdateOption } from '../hooks/use-update-option'
 import type { AvatarSettings } from '../types'
+import { UserPicker } from './user-picker'
 
 type Props = {
   defaults: AvatarSettings
 }
 
-/** 把 "1,2,3" 或 "a,b" 解析成字符串数组 */
-function parseList(s: string): string[] {
+/** 解析 ID 列表字符串 */
+function parseIds(s: string): number[] {
+  return s
+    .split(/[,，\s]+/)
+    .map((x) => Number(x.trim()))
+    .filter((n) => Number.isInteger(n) && n > 0)
+}
+
+/** 解析分组列表字符串 */
+function parseGroups(s: string): string[] {
   return s
     .split(/[,，\s]+/)
     .map((x) => x.trim())
     .filter(Boolean)
 }
+
+type GroupOption = { label: string; value: string }
 
 export function AvatarSection({ defaults }: Props) {
   const { t } = useTranslation()
@@ -29,19 +41,40 @@ export function AvatarSection({ defaults }: Props) {
 
   const [enabled, setEnabled] = useState(defaults['avatar.enabled'] ?? true)
   const [maxKB, setMaxKB] = useState(String(defaults['avatar.max_size_kb'] ?? 512))
-  const [groups, setGroups] = useState(defaults['avatar.allowed_groups'] ?? '')
-  const [allowIds, setAllowIds] = useState(defaults['avatar.allowed_user_ids'] ?? '')
-  const [denyIds, setDenyIds] = useState(defaults['avatar.denied_user_ids'] ?? '')
-  const [allowBase64, setAllowBase64] = useState(defaults['avatar.allow_base64'] ?? false)
+  const [groups, setGroups] = useState<string[]>(parseGroups(defaults['avatar.allowed_groups'] ?? ''))
+  const [allowIds, setAllowIds] = useState<number[]>(
+    parseIds(defaults['avatar.allowed_user_ids'] ?? '')
+  )
+  const [denyIds, setDenyIds] = useState<number[]>(
+    parseIds(defaults['avatar.denied_user_ids'] ?? '')
+  )
+  const [groupOptions, setGroupOptions] = useState<GroupOption[]>([])
 
   useEffect(() => {
     setEnabled(defaults['avatar.enabled'] ?? true)
     setMaxKB(String(defaults['avatar.max_size_kb'] ?? 512))
-    setGroups(defaults['avatar.allowed_groups'] ?? '')
-    setAllowIds(defaults['avatar.allowed_user_ids'] ?? '')
-    setDenyIds(defaults['avatar.denied_user_ids'] ?? '')
-    setAllowBase64(defaults['avatar.allow_base64'] ?? false)
+    setGroups(parseGroups(defaults['avatar.allowed_groups'] ?? ''))
+    setAllowIds(parseIds(defaults['avatar.allowed_user_ids'] ?? ''))
+    setDenyIds(parseIds(defaults['avatar.denied_user_ids'] ?? ''))
   }, [defaults])
+
+  // 读分组列表
+  useEffect(() => {
+    void (async () => {
+      try {
+        const res = await api.get('/api/user/groups', { skipErrorHandler: true })
+        const raw = (res.data as { data?: Record<string, unknown> })?.data ?? {}
+        const opts = Object.keys(raw).map((k) => ({ label: k, value: k }))
+        setGroupOptions(opts)
+      } catch {
+        setGroupOptions([])
+      }
+    })()
+  }, [])
+
+  const toggleGroup = (g: string) => {
+    setGroups((prev) => (prev.includes(g) ? prev.filter((x) => x !== g) : [...prev, g]))
+  }
 
   const save = async () => {
     const n = Number(maxKB)
@@ -52,10 +85,9 @@ export function AvatarSection({ defaults }: Props) {
     try {
       await updateOption.mutateAsync({ key: 'avatar.enabled', value: enabled })
       await updateOption.mutateAsync({ key: 'avatar.max_size_kb', value: Math.floor(n) })
-      await updateOption.mutateAsync({ key: 'avatar.allowed_groups', value: groups.trim() })
-      await updateOption.mutateAsync({ key: 'avatar.allowed_user_ids', value: allowIds.trim() })
-      await updateOption.mutateAsync({ key: 'avatar.denied_user_ids', value: denyIds.trim() })
-      await updateOption.mutateAsync({ key: 'avatar.allow_base64', value: allowBase64 })
+      await updateOption.mutateAsync({ key: 'avatar.allowed_groups', value: groups.join(',') })
+      await updateOption.mutateAsync({ key: 'avatar.allowed_user_ids', value: allowIds.join(',') })
+      await updateOption.mutateAsync({ key: 'avatar.denied_user_ids', value: denyIds.join(',') })
       toast.success(t('已保存'))
     } catch {
       toast.error(t('保存失败'))
@@ -64,19 +96,70 @@ export function AvatarSection({ defaults }: Props) {
 
   return (
     <SettingsSection title={t('头像设置')}>
-      <div className='space-y-5'>
+      <div className='space-y-6'>
+        {/* ---- 总开关 ---- */}
         <div className='flex items-start justify-between gap-4 rounded-lg border p-3'>
           <div className='space-y-1'>
             <Label className='text-sm font-medium'>{t('允许用户修改头像')}</Label>
             <p className='text-muted-foreground text-xs'>
-              {t('关闭后：已有头像继续显示，但用户无法修改也无法清除；只有管理员能代改')}
+              {t('关闭后：所有人（包括白名单）都无法修改或清除头像，已有头像继续显示；只有管理员能代改')}
             </p>
           </div>
           <Switch checked={enabled} onCheckedChange={setEnabled} />
         </div>
 
-        <div className='space-y-1.5'>
-          <Label className='text-sm'>{t('图片体积上限（KB）')}</Label>
+        {/* ---- 分组限制 ---- */}
+        <div className='space-y-2'>
+          <Label className='text-sm font-medium'>{t('允许修改的分组')}</Label>
+          <p className='text-muted-foreground text-xs'>
+            {t('不选 = 不限制分组。点选下方分组添加限制。')}
+          </p>
+          {groupOptions.length === 0 ? (
+            <p className='text-muted-foreground text-xs'>{t('暂无分组数据')}</p>
+          ) : (
+            <div className='flex flex-wrap gap-1.5'>
+              {groupOptions.map((g) => {
+                const on = groups.includes(g.value)
+                return (
+                  <button
+                    key={g.value}
+                    type='button'
+                    onClick={() => toggleGroup(g.value)}
+                    className={`rounded-md border px-2.5 py-1 text-xs transition-colors ${
+                      on
+                        ? 'border-primary bg-primary text-primary-foreground'
+                        : 'hover:bg-accent'
+                    }`}
+                  >
+                    {g.label}
+                  </button>
+                )
+              })}
+            </div>
+          )}
+        </div>
+
+        {/* ---- 白名单 ---- */}
+        <div className='space-y-2 border-t pt-4'>
+          <Label className='text-sm font-medium'>{t('白名单（额外允许）')}</Label>
+          <p className='text-muted-foreground text-xs'>
+            {t('白名单用户不受分组限制；但总开关关闭时同样无法修改。')}
+          </p>
+          <UserPicker value={allowIds} onChange={setAllowIds} />
+        </div>
+
+        {/* ---- 黑名单 ---- */}
+        <div className='space-y-2 border-t pt-4'>
+          <Label className='text-sm font-medium'>{t('黑名单（禁止修改）')}</Label>
+          <p className='text-muted-foreground text-xs'>
+            {t('黑名单优先级最高，即使在白名单或允许的分组中也会被拒绝。')}
+          </p>
+          <UserPicker value={denyIds} onChange={setDenyIds} />
+        </div>
+
+        {/* ---- 体积限制 ---- */}
+        <div className='space-y-2 border-t pt-4'>
+          <Label className='text-sm font-medium'>{t('头像链接长度上限（字符）')}</Label>
           <Input
             value={maxKB}
             onChange={(e) => setMaxKB(e.target.value)}
@@ -84,54 +167,11 @@ export function AvatarSection({ defaults }: Props) {
             inputMode='numeric'
           />
           <p className='text-muted-foreground text-xs'>
-            {t('仅对 base64 头像生效；直链头像只校验链接长度')}
+            {t('头像使用图片直链，由浏览器直接加载，不经过本站服务器')}
           </p>
         </div>
 
-        <div className='space-y-1.5'>
-          <Label className='text-sm'>{t('允许修改的分组')}</Label>
-          <Input
-            value={groups}
-            onChange={(e) => setGroups(e.target.value)}
-            placeholder={t('留空 = 不限制，多个用逗号分隔，如 default,vip')}
-            className='h-9'
-          />
-          <p className='text-muted-foreground text-xs'>
-            {t('当前分组')}：{parseList(groups).join(', ') || t('（不限制）')}
-          </p>
-        </div>
-
-        <div className='space-y-1.5'>
-          <Label className='text-sm'>{t('额外允许的用户 ID（白名单）')}</Label>
-          <Input
-            value={allowIds}
-            onChange={(e) => setAllowIds(e.target.value)}
-            placeholder={t('多个用逗号分隔，如 1,2,3；白名单跳过分组限制')}
-            className='h-9'
-          />
-        </div>
-
-        <div className='space-y-1.5'>
-          <Label className='text-sm'>{t('禁止修改的用户 ID（黑名单）')}</Label>
-          <Input
-            value={denyIds}
-            onChange={(e) => setDenyIds(e.target.value)}
-            placeholder={t('多个用逗号分隔；黑名单优先级最高')}
-            className='h-9'
-          />
-        </div>
-
-        <div className='flex items-start justify-between gap-4 rounded-lg border p-3'>
-          <div className='space-y-1'>
-            <Label className='text-sm font-medium'>{t('允许 base64 头像')}</Label>
-            <p className='text-muted-foreground text-xs'>
-              {t('开启后用户可上传图片本体（会存在数据库里，体积大）；建议保持关闭，用直链')}
-            </p>
-          </div>
-          <Switch checked={allowBase64} onCheckedChange={setAllowBase64} />
-        </div>
-
-        <div className='flex justify-end'>
+        <div className='flex justify-end border-t pt-4'>
           <Button onClick={() => void save()} disabled={updateOption.isPending}>
             {updateOption.isPending ? t('保存中…') : t('保存')}
           </Button>

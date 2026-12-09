@@ -19,6 +19,7 @@ For commercial licensing, please contact support@quantumnous.com
 import { SystemInfoSection } from '../general/system-info-section'
 import { AppearanceSection } from '../maintenance/appearance-section'
 import { AvatarSection } from '../maintenance/avatar-section'
+import { UsernameSection } from '../maintenance/username-section'
 import {
   parseHeaderNavModules,
   parseSidebarModulesAdmin,
@@ -33,6 +34,21 @@ import { createSectionRegistry } from '../utils/section-registry'
 
 const SITE_SECTIONS = [
   {
+    id: 'username',
+    titleKey: '用户名修改',
+    build: (settings: SiteSettings) => (
+      <UsernameSection
+        defaults={{
+          allow_user_apply: (settings['username.allow_user_apply'] as unknown as boolean) ?? true,
+          allow_admin_direct:
+            (settings['username.allow_admin_direct'] as unknown as boolean) ?? true,
+          min_length: (settings['username.min_length'] as unknown as number) ?? 3,
+          max_length: (settings['username.max_length'] as unknown as number) ?? 20,
+        }}
+      />
+    ),
+  },
+  {
     id: 'appearance',
     titleKey: '外观自定义',
     build: (settings: SiteSettings) => (
@@ -44,9 +60,8 @@ const SITE_SECTIONS = [
           background_blur: (settings['appearance.background_blur'] as unknown as number) ?? 0,
           background_fixed:
             (settings['appearance.background_fixed'] as unknown as boolean) ?? true,
-          font_family: (settings['appearance.font_family'] as unknown as string) ?? '',
           font_url: (settings['appearance.font_url'] as unknown as string) ?? '',
-          font_weight: (settings['appearance.font_weight'] as unknown as string) ?? '',
+          font_name: (settings['appearance.font_name'] as unknown as string) ?? '',
         }}
       />
     ),

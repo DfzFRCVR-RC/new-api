@@ -154,6 +154,10 @@ export function SidebarModulesSection({
         title: t('Users'),
         description: t('Administer user accounts and roles.'),
       },
+      usernameRequest: {
+        title: t('用户名申请'),
+        description: t('审批用户提交的用户名修改申请。'),
+      },
       setting: {
         title: t('System settings'),
         description: t('Advanced platform configuration.'),

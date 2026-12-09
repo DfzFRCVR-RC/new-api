@@ -13,12 +13,10 @@ type AppearanceSettings struct {
 	BackgroundBlur int `json:"background_blur"`
 	// BackgroundFixed 背景图是否固定（不随内容滚动）
 	BackgroundFixed bool `json:"background_fixed"`
-	// FontFamily 自定义字体族名，为空则不设置
-	FontFamily string `json:"font_family"`
-	// FontURL 自定义字体文件 URL（woff2/woff/ttf），为空则不加载
+	// FontURL 自定义字体文件 URL（woff2/woff/ttf/otf），为空则不加载
 	FontURL string `json:"font_url"`
-	// FontWeight 字体粗细覆盖，为空则不设置
-	FontWeight string `json:"font_weight"`
+	// FontName 字体显示名（用于 @font-face 的 family 名，可留空自动生成）
+	FontName string `json:"font_name"`
 }
 
 var defaultAppearanceSettings = AppearanceSettings{
@@ -26,9 +24,8 @@ var defaultAppearanceSettings = AppearanceSettings{
 	BackgroundOpacity: 1,
 	BackgroundBlur:    0,
 	BackgroundFixed:   false,
-	FontFamily:        "",
 	FontURL:           "",
-	FontWeight:        "",
+	FontName:          "",
 }
 
 func init() {

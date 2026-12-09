@@ -3,45 +3,48 @@ import { useEffect } from 'react'
 import { useSystemConfigStore } from '@/stores/system-config-store'
 
 const STYLE_ID = 'custom-appearance-style'
-const LINK_ID = 'custom-font-link'
-
-type Appearance = {
-  background_image?: string
-  background_opacity?: number
-  background_blur?: number
-  background_fixed?: boolean
-  font_family?: string
-  font_url?: string
-  font_weight?: string
-}
+const FONT_STYLE_ID = 'custom-font-face'
 
 /**
- * 把管理员配置的外观（背景图 / 字体）注入到页面。
+ * 把管理员配置的外观（背景图 / 字体文件）注入到页面。
  * 全部为空时不产生任何副作用，保持原样。
  */
 export function AppearanceInjector() {
   const config = useSystemConfigStore((s) => s.config)
-  const ap = config?.appearance
+  const ap = config.appearance
 
   useEffect(() => {
     if (!ap) return
 
-    // ---- 字体文件 ----
-    const fontUrl = (ap.font_url || '').trim()
-    let link = document.getElementById(LINK_ID) as HTMLLinkElement | null
-    if (fontUrl) {
-      if (!link) {
-        link = document.createElement('link')
-        link.id = LINK_ID
-        link.rel = 'stylesheet'
-        document.head.appendChild(link)
-      }
-      if (link.href !== fontUrl) link.href = fontUrl
-    } else if (link) {
-      link.remove()
+    // ---- 字体 ----
+    let fontStyle = document.getElementById(FONT_STYLE_ID) as HTMLStyleElement | null
+    if (!fontStyle) {
+      fontStyle = document.createElement('style')
+      fontStyle.id = FONT_STYLE_ID
+      document.head.appendChild(fontStyle)
     }
 
-    // ---- 样式 ----
+    const fontUrl = (ap.font_url || '').trim()
+    const fontName = (ap.font_name || '').trim() || 'CustomSiteFont'
+
+    if (fontUrl) {
+      const fmt = /\.otf(\?|$)/i.test(fontUrl)
+        ? 'opentype'
+        : /\.ttf(\?|$)/i.test(fontUrl)
+          ? 'truetype'
+          : 'woff2'
+      fontStyle.textContent = `
+        @font-face {
+          font-family: "${fontName}";
+          src: url("${fontUrl.replace(/"/g, '\\"')}") format("${fmt}");
+          font-display: swap;
+        }
+      `
+    } else {
+      fontStyle.textContent = ''
+    }
+
+    // ---- 背景 + 字体应用 ----
     let style = document.getElementById(STYLE_ID) as HTMLStyleElement | null
     if (!style) {
       style = document.createElement('style')
@@ -74,15 +77,10 @@ export function AppearanceInjector() {
       `)
     }
 
-    const family = (ap.font_family || '').trim()
-    const weight = (ap.font_weight || '').trim()
-    if (family || weight) {
-      const decl: string[] = []
-      if (family) decl.push(`font-family: ${family} !important;`)
-      if (weight) decl.push(`font-weight: ${weight} !important;`)
+    if (fontUrl) {
       rules.push(`
         html, body, button, input, textarea, select {
-          ${decl.join('\n')}
+          font-family: "${fontName}", ui-sans-serif, system-ui, sans-serif !important;
         }
       `)
     }
@@ -93,9 +91,8 @@ export function AppearanceInjector() {
     ap?.background_opacity,
     ap?.background_blur,
     ap?.background_fixed,
-    ap?.font_family,
     ap?.font_url,
-    ap?.font_weight,
+    ap?.font_name,
   ])
 
   return null

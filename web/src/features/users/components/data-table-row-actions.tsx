@@ -60,6 +60,10 @@ import {
 } from '../constants'
 import { getUserActionMessage } from '../lib'
 import type { User } from '../types'
+import {
+  AdminChangeUsernameDialog,
+  AdminSetAvatarDialog,
+} from './admin-user-dialogs'
 import { UserBindingDialog } from './dialogs/user-binding-dialog'
 import { useUsers } from './users-provider'
 
@@ -88,6 +92,8 @@ export function DataTableRowActions({ row }: DataTableRowActionsProps) {
   const [resetTwoFAOpen, setResetTwoFAOpen] = useState(false)
   const [bindingDialogOpen, setBindingDialogOpen] = useState(false)
   const [subscriptionsDialogOpen, setSubscriptionsDialogOpen] = useState(false)
+  const [changeUsernameOpen, setChangeUsernameOpen] = useState(false)
+  const [setAvatarOpen, setSetAvatarOpen] = useState(false)
 
   const handleEdit = () => {
     setCurrentRow(user)
@@ -254,6 +260,30 @@ export function DataTableRowActions({ row }: DataTableRowActionsProps) {
         <DropdownMenuItem
           onSelect={(event) => {
             event.preventDefault()
+            setChangeUsernameOpen(true)
+          }}
+        >
+          {t('修改用户名')}
+          <DropdownMenuShortcut>
+            <ArrowUp size={16} />
+          </DropdownMenuShortcut>
+        </DropdownMenuItem>
+
+        <DropdownMenuItem
+          onSelect={(event) => {
+            event.preventDefault()
+            setSetAvatarOpen(true)
+          }}
+        >
+          {t('设置头像')}
+          <DropdownMenuShortcut>
+            <Link2 size={16} />
+          </DropdownMenuShortcut>
+        </DropdownMenuItem>
+
+        <DropdownMenuItem
+          onSelect={(event) => {
+            event.preventDefault()
             setBindingDialogOpen(true)
           }}
         >
@@ -316,6 +346,22 @@ export function DataTableRowActions({ row }: DataTableRowActionsProps) {
           </DropdownMenuShortcut>
         </DropdownMenuItem>
       </DataTableRowActionMenu>
+
+      <AdminChangeUsernameDialog
+        open={changeUsernameOpen}
+        onOpenChange={setChangeUsernameOpen}
+        userId={user.id}
+        username={user.username}
+        onDone={triggerRefresh}
+      />
+
+      <AdminSetAvatarDialog
+        open={setAvatarOpen}
+        onOpenChange={setSetAvatarOpen}
+        userId={user.id}
+        username={user.username}
+        onDone={triggerRefresh}
+      />
 
       <ConfirmDialog
         open={resetPasskeyOpen && !verificationActive}

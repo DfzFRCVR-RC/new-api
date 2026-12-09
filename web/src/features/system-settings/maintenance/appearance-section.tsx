@@ -15,9 +15,8 @@ export type AppearanceValues = {
   background_opacity: number
   background_blur: number
   background_fixed: boolean
-  font_family: string
   font_url: string
-  font_weight: string
+  font_name: string
 }
 
 export function AppearanceSection({ defaults }: { defaults: AppearanceValues }) {
@@ -28,18 +27,16 @@ export function AppearanceSection({ defaults }: { defaults: AppearanceValues }) 
   const [opacity, setOpacity] = useState(String(defaults.background_opacity ?? 1))
   const [blur, setBlur] = useState(String(defaults.background_blur ?? 0))
   const [fixed, setFixed] = useState(defaults.background_fixed ?? true)
-  const [family, setFamily] = useState(defaults.font_family ?? '')
   const [fontUrl, setFontUrl] = useState(defaults.font_url ?? '')
-  const [weight, setWeight] = useState(defaults.font_weight ?? '')
+  const [fontName, setFontName] = useState(defaults.font_name ?? '')
 
   useEffect(() => {
     setBg(defaults.background_image ?? '')
     setOpacity(String(defaults.background_opacity ?? 1))
     setBlur(String(defaults.background_blur ?? 0))
     setFixed(defaults.background_fixed ?? true)
-    setFamily(defaults.font_family ?? '')
     setFontUrl(defaults.font_url ?? '')
-    setWeight(defaults.font_weight ?? '')
+    setFontName(defaults.font_name ?? '')
   }, [defaults])
 
   const save = async () => {
@@ -58,9 +55,8 @@ export function AppearanceSection({ defaults }: { defaults: AppearanceValues }) 
       await updateOption.mutateAsync({ key: 'appearance.background_opacity', value: o })
       await updateOption.mutateAsync({ key: 'appearance.background_blur', value: Math.floor(b) })
       await updateOption.mutateAsync({ key: 'appearance.background_fixed', value: fixed })
-      await updateOption.mutateAsync({ key: 'appearance.font_family', value: family.trim() })
       await updateOption.mutateAsync({ key: 'appearance.font_url', value: fontUrl.trim() })
-      await updateOption.mutateAsync({ key: 'appearance.font_weight', value: weight.trim() })
+      await updateOption.mutateAsync({ key: 'appearance.font_name', value: fontName.trim() })
       toast.success(t('已保存，刷新页面生效'))
     } catch {
       toast.error(t('保存失败'))
@@ -113,33 +109,26 @@ export function AppearanceSection({ defaults }: { defaults: AppearanceValues }) 
           <p className='text-sm font-medium'>{t('字体')}</p>
 
           <div className='space-y-1.5'>
-            <Label className='text-xs'>{t('字体文件链接（woff2 / woff / ttf）')}</Label>
+            <Label className='text-xs'>{t('字体文件链接')}</Label>
             <Input
               value={fontUrl}
               onChange={(e) => setFontUrl(e.target.value)}
-              placeholder={t('留空 = 使用默认字体')}
+              placeholder={t('支持 woff2 / woff / ttf / otf，留空 = 使用默认字体')}
               className='h-9'
             />
           </div>
 
           <div className='space-y-1.5'>
-            <Label className='text-xs'>{t('字体族名（font-family）')}</Label>
+            <Label className='text-xs'>{t('字体名称（可选）')}</Label>
             <Input
-              value={family}
-              onChange={(e) => setFamily(e.target.value)}
-              placeholder={t('如 "Noto Sans SC", sans-serif')}
-              className='h-9'
+              value={fontName}
+              onChange={(e) => setFontName(e.target.value)}
+              placeholder={t('随便起个名字即可，留空自动使用默认名')}
+              className='h-9 max-w-xs'
             />
-          </div>
-
-          <div className='space-y-1.5'>
-            <Label className='text-xs'>{t('字体粗细（可选）')}</Label>
-            <Input
-              value={weight}
-              onChange={(e) => setWeight(e.target.value)}
-              placeholder={t('如 400 / 500 / normal')}
-              className='h-9 w-40'
-            />
+            <p className='text-muted-foreground text-xs'>
+              {t('这个名称只是给字体起个标识，不会显示在页面上')}
+            </p>
           </div>
         </div>
 

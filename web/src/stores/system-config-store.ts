@@ -44,9 +44,8 @@ export interface SystemConfig {
     background_opacity?: number
     background_blur?: number
     background_fixed?: boolean
-    font_family?: string
     font_url?: string
-    font_weight?: string
+    font_name?: string
   }
   systemName: string
   logo: string

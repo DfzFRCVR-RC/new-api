@@ -164,9 +164,12 @@ export type SiteSettings = {
   'appearance.background_opacity': number
   'appearance.background_blur': number
   'appearance.background_fixed': boolean
-  'appearance.font_family': string
   'appearance.font_url': string
-  'appearance.font_weight': string
+  'appearance.font_name': string
+  'username.allow_user_apply': boolean
+  'username.allow_admin_direct': boolean
+  'username.min_length': number
+  'username.max_length': number
 }
 
 export type AvatarSettings = {
