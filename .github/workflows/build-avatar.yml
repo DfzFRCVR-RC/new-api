@@ -36,7 +36,8 @@ jobs:
         run: |
           cd web
           bun install --frozen-lockfile
-          DISABLE_ESLINT_PLUGIN='true' VITE_REACT_APP_VERSION=$VERSION bun run build
+          # 先做类型检查（bun check -b），再打包。类型错误在这里就会失败
+          VITE_REACT_APP_VERSION=$VERSION bun run build:check
           cd ..
 
       - name: Set up Go
