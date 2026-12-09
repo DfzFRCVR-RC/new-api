@@ -16,7 +16,6 @@ import { Label } from '@/components/ui/label'
 import { api } from '@/lib/api'
 
 import { applyAuthBundle, isAuthBundle } from '@/lib/api'
-import { useAuthStore } from '@/stores/auth-store'
 
 interface Props {
   open: boolean
