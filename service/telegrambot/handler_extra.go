@@ -210,3 +210,61 @@ func formatQuotaShort(q float64) string {
 	}
 	return fmt.Sprintf("%.2f", q)
 }
+
+// cmdConfirmNewKey 确认创建密钥
+func (b *Bot) cmdConfirmNewKey(chatId int64, userId int) {
+	sess, err := model.GetTelegramBotSession(chatId)
+	if err != nil || sess == nil || sess.State != "newkey.confirm" {
+		b.reply(chatId, "没有待确认的创建操作。")
+		return
+	}
+
+	var payload map[string]any
+	if err := common.Unmarshal([]byte(sess.Payload), &payload); err != nil {
+		b.reply(chatId, "数据异常，请重新开始。")
+		model.ClearTelegramBotSession(chatId)
+		return
+	}
+
+	name, _ := payload["name"].(string)
+	quota := 0
+	if v, ok := payload["quota"].(float64); ok {
+		quota = int(v)
+	}
+	days := 0
+	if v, ok := payload["days"].(float64); ok {
+		days = int(v)
+	}
+
+	key, err := common.GenerateKey()
+	if err != nil {
+		b.reply(chatId, "生成密钥失败。")
+		return
+	}
+
+	token := &model.Token{
+		UserId:         userId,
+		Name:           name,
+		Key:            key,
+		Status:         common.TokenStatusEnabled,
+		CreatedTime:    common.GetTimestamp(),
+		AccessedTime:   common.GetTimestamp(),
+		ExpiredTime:    -1,
+		RemainQuota:    quota,
+		UnlimitedQuota: quota == 0,
+		Group:          "",
+	}
+	if days > 0 {
+		token.ExpiredTime = common.GetTimestamp() + int64(days)*86400
+	}
+	if err := token.Insert(); err != nil {
+		b.reply(chatId, "创建失败："+err.Error())
+		return
+	}
+
+	model.ClearTelegramBotSession(chatId)
+	b.reply(chatId, fmt.Sprintf(
+		"创建成功！\n\n名称：%s\nID：<code>#%d</code>\n\n<code>sk-%s</code>\n\n点击上方密钥即可复制。",
+		token.Name, token.Id, token.Key,
+	))
+}

@@ -73,6 +73,7 @@ const SITE_SECTIONS = [
           enabled: toBool(settings['telegram_bot.enabled'], false),
           token: toStr(settings['telegram_bot.token']),
           public: toBool(settings['telegram_bot.public'], false),
+          login_enabled: toBool(settings['telegram_bot.login_enabled'], false),
         }}
       />
     ),

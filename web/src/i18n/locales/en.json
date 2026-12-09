@@ -7976,7 +7976,6 @@
     "获取绑定验证码": "Get binding code",
     "生成验证码后，在 Telegram 中找到机器人并发送该验证码即可绑定": "After generating a code, find the bot in Telegram and send the code to bind",
     "绑定验证码": "Binding code",
-    "有效期 {{n}} 秒": "Valid for {{n}} minutes",
     "打开 Telegram 搜索": "Open Telegram and search for",
     "向机器人发送这条验证码即可完成绑定": "Send this code to the bot to complete binding",
     "复制验证码": "Copy code",
@@ -7990,6 +7989,11 @@
     "无法加载用户名信息": "Failed to load username info",
     "有效期 {{n}} 分钟": "Valid for {{n}} minutes",
     "复制绑定命令": "Copy bind command",
-    "复制后直接粘贴给机器人发送，或手动发送：": "Copy and paste to the bot, or send manually:"
+    "复制后直接粘贴给机器人发送，或手动发送：": "Copy and paste to the bot, or send manually:",
+    "已过期，请重新获取": "Expired. Please request a new code.",
+    "等待绑定中，成功后会自动关闭": "Waiting for binding; closes automatically on success",
+    "绑定成功！": "Bound successfully!",
+    "允许机器人登录网页": "Allow bot login for the web",
+    "开启后登录页可用「Telegram 登录」：输入用户名或邮箱，验证码会发到已绑定的机器人": "When on, the login page offers Telegram login: enter your username or email and the code is sent to your bound bot."
   }
 }

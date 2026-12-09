@@ -67,6 +67,8 @@ func (b *Bot) handleMessage(ctx context.Context, msg *Message) {
 	case "cancel":
 		model.ClearTelegramBotSession(chatId)
 		b.reply(chatId, "已取消当前操作。")
+	case "confirm":
+		b.requireBound(chatId, bound, func() { b.cmdConfirmNewKey(chatId, link.UserId) })
 	case "keys":
 		b.requireBound(chatId, bound, func() { b.cmdKeys(chatId, link.UserId) })
 	case "newkey":
@@ -244,14 +246,77 @@ func (b *Bot) cmdUnbind(chatId int64, tgId int64, bound bool) {
 	b.reply(chatId, "已解除绑定。\n\n如需重新绑定，请到网页端获取验证码。")
 }
 
-// handleSessionInput 交互式会话输入（第 1 期暂空）
+// handleSessionInput 交互式会话输入
 func (b *Bot) handleSessionInput(ctx context.Context, chatId int64, tgId int64, text string, bound bool) {
 	if !bound {
 		b.reply(chatId, "请先使用 /bind 绑定账号。")
 		return
 	}
-	// 第 1 期不做交互式流程
-	b.reply(chatId, "发送 /help 查看可用命令。")
+
+	sess, err := model.GetTelegramBotSession(chatId)
+	if err != nil || sess == nil {
+		b.reply(chatId, "发送 /help 查看可用命令。")
+		return
+	}
+
+	switch sess.State {
+	case "newkey.name":
+		name := strings.TrimSpace(text)
+		if len([]rune(name)) < 1 || len([]rune(name)) > 30 {
+			b.reply(chatId, "名称需 1-30 个字符，请重新输入：")
+			return
+		}
+		sess.State = "newkey.quota"
+		sess.Payload = fmt.Sprintf(`{"name":%q}`, name)
+		_ = model.SaveTelegramBotSession(sess)
+		b.reply(chatId, "请发送额度（整数，0 表示无限额度）：")
+
+	case "newkey.quota":
+		var quota int
+		if _, err := fmt.Sscanf(strings.TrimSpace(text), "%d", &quota); err != nil || quota < 0 {
+			b.reply(chatId, "请输入非负整数：")
+			return
+		}
+		var payload map[string]any
+		_ = common.Unmarshal([]byte(sess.Payload), &payload)
+		payload["quota"] = quota
+		buf, _ := common.Marshal(payload)
+		sess.State = "newkey.days"
+		sess.Payload = string(buf)
+		_ = model.SaveTelegramBotSession(sess)
+		b.reply(chatId, "请发送有效天数（0 表示永不过期）：")
+
+	case "newkey.days":
+		var days int
+		if _, err := fmt.Sscanf(strings.TrimSpace(text), "%d", &days); err != nil || days < 0 {
+			b.reply(chatId, "请输入非负整数：")
+			return
+		}
+		var payload map[string]any
+		_ = common.Unmarshal([]byte(sess.Payload), &payload)
+		payload["days"] = days
+		buf, _ := common.Marshal(payload)
+		sess.State = "newkey.confirm"
+		sess.Payload = string(buf)
+		_ = model.SaveTelegramBotSession(sess)
+
+		name, _ := payload["name"].(string)
+		quota := 0
+		if v, ok := payload["quota"].(float64); ok { quota = int(v) }
+		quotaText := "无限"
+		if quota > 0 { quotaText = formatQuotaShort(float64(quota)) }
+		daysText := "永不过期"
+		if days > 0 { daysText = fmt.Sprintf("%d 天", days) }
+
+		b.reply(chatId, fmt.Sprintf(
+			"<b>确认创建</b>\n\n名称：%s\n额度：%s\n有效期：%s\n\n发送 /confirm 确认，/cancel 取消。",
+			name, quotaText, daysText,
+		))
+
+	default:
+		_ = model.ClearTelegramBotSession(chatId)
+		b.reply(chatId, "发送 /help 查看可用命令。")
+	}
 }
 
 // requireBound 已绑定才执行

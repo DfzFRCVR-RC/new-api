@@ -14,6 +14,7 @@ export type TelegramBotValues = {
   enabled: boolean
   token: string
   public: boolean
+  login_enabled: boolean
 }
 
 export function TelegramBotSection({ defaults }: { defaults: TelegramBotValues }) {
@@ -23,11 +24,13 @@ export function TelegramBotSection({ defaults }: { defaults: TelegramBotValues }
   const [enabled, setEnabled] = useState(defaults.enabled ?? false)
   const [token, setToken] = useState(defaults.token ?? '')
   const [isPublic, setIsPublic] = useState(defaults.public ?? false)
+  const [loginEnabled, setLoginEnabled] = useState(defaults.login_enabled ?? false)
 
   useEffect(() => {
     setEnabled(defaults.enabled ?? false)
     setToken(defaults.token ?? '')
     setIsPublic(defaults.public ?? false)
+    setLoginEnabled(defaults.login_enabled ?? false)
   }, [defaults])
 
   const save = async () => {
@@ -38,6 +41,7 @@ export function TelegramBotSection({ defaults }: { defaults: TelegramBotValues }
     try {
       await updateOption.mutateAsync({ key: 'telegram_bot.token', value: token.trim(), silent: true } as never)
       await updateOption.mutateAsync({ key: 'telegram_bot.public', value: isPublic, silent: true } as never)
+      await updateOption.mutateAsync({ key: 'telegram_bot.login_enabled', value: loginEnabled, silent: true } as never)
       await updateOption.mutateAsync({ key: 'telegram_bot.enabled', value: enabled } as never)
       toast.success(t('已保存，机器人正在重启'))
     } catch {
@@ -79,6 +83,16 @@ export function TelegramBotSection({ defaults }: { defaults: TelegramBotValues }
             </p>
           </div>
           <Switch checked={isPublic} onCheckedChange={setIsPublic} />
+        </div>
+
+        <div className='flex items-start justify-between gap-4 rounded-lg border p-3'>
+          <div className='space-y-1'>
+            <Label className='text-sm font-medium'>{t('允许机器人登录网页')}</Label>
+            <p className='text-muted-foreground text-xs'>
+              {t('开启后登录页可用「Telegram 登录」：输入用户名或邮箱，验证码会发到已绑定的机器人')}
+            </p>
+          </div>
+          <Switch checked={loginEnabled} onCheckedChange={setLoginEnabled} />
         </div>
 
         <div className='flex justify-end border-t pt-4'>

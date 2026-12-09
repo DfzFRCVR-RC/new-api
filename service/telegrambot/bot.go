@@ -155,3 +155,21 @@ func (b *Bot) loop(ctx context.Context) {
 		}
 	}
 }
+
+// IsRunning 是否运行中
+func (b *Bot) IsRunning() bool {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	return b.running
+}
+
+// SendToChat 主动发送消息到指定 chat
+func (b *Bot) SendToChat(chatId int64, text string) error {
+	b.mu.Lock()
+	c := b.client
+	b.mu.Unlock()
+	if c == nil {
+		return errNoToken
+	}
+	return c.SendMessage(chatId, text)
+}

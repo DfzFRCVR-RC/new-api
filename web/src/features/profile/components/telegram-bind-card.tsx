@@ -31,6 +31,7 @@ export function TelegramBindCard() {
   const [codeOpen, setCodeOpen] = useState(false)
   const [code, setCode] = useState('')
   const [expiresIn, setExpiresIn] = useState(0)
+  const [countdown, setCountdown] = useState(0)
   const [confirmUnbind, setConfirmUnbind] = useState(false)
 
   const load = async () => {
@@ -49,6 +50,36 @@ export function TelegramBindCard() {
     void load()
   }, [])
 
+  // 弹窗打开时：倒计时 + 轮询绑定状态
+  useEffect(() => {
+    if (!codeOpen) return
+
+    const timer = setInterval(() => {
+      setCountdown((prev) => (prev > 0 ? prev - 1 : 0))
+    }, 1000)
+
+    const poller = setInterval(async () => {
+      try {
+        const res = await api.get('/api/user/telegram/bind/status', { skipErrorHandler: true })
+        const st = (res.data as { data?: Status })?.data
+        if (st?.bound) {
+          // 绑定成功：关弹窗、刷新状态
+          setCodeOpen(false)
+          setCountdown(0)
+          setStatus(st)
+          toast.success(t('绑定成功！'))
+        }
+      } catch {
+        /* 忽略轮询错误 */
+      }
+    }, 2500)
+
+    return () => {
+      clearInterval(timer)
+      clearInterval(poller)
+    }
+  }, [codeOpen])
+
   const genCode = async () => {
     setBusy(true)
     try {
@@ -59,7 +90,9 @@ export function TelegramBindCard() {
         return
       }
       setCode(body.data?.code || '')
-      setExpiresIn(body.data?.expires_in || 300)
+      const ttl = body.data?.expires_in || 300
+      setExpiresIn(ttl)
+      setCountdown(ttl)
       setCodeOpen(true)
     } catch (err) {
       const msg =
@@ -150,8 +183,39 @@ export function TelegramBindCard() {
             <div className='flex items-center justify-center gap-3 rounded-lg border py-6'>
               <span className='font-mono text-4xl font-bold tracking-[0.3em]'>{code}</span>
             </div>
+
+            {/* 大倒计时 */}
+            <div className='space-y-2'>
+              <div className='text-center'>
+                <span
+                  className={`font-mono text-5xl font-bold tabular-nums ${
+                    countdown <= 30 ? 'text-destructive' : 'text-primary'
+                  }`}
+                >
+                  {String(Math.floor(countdown / 60)).padStart(2, '0')}:
+                  {String(countdown % 60).padStart(2, '0')}
+                </span>
+              </div>
+              <div className='h-2 w-full overflow-hidden rounded-full bg-muted'>
+                <div
+                  className={`h-full rounded-full transition-all duration-1000 ease-linear ${
+                    countdown <= 30 ? 'bg-destructive' : 'bg-primary'
+                  }`}
+                  style={{ width: `${expiresIn > 0 ? (countdown / expiresIn) * 100 : 0}%` }}
+                />
+              </div>
+              {countdown === 0 ? (
+                <p className='text-destructive text-center text-xs font-medium'>
+                  {t('已过期，请重新获取')}
+                </p>
+              ) : (
+                <p className='text-muted-foreground text-center text-xs'>
+                  {t('等待绑定中，成功后会自动关闭')}
+                </p>
+              )}
+            </div>
+
             <div className='space-y-1.5 text-xs text-muted-foreground'>
-              <p>{t('有效期 {{n}} 分钟', { n: Math.max(1, Math.floor(expiresIn / 60)) })}</p>
               {status.bot_name ? (
                 <p>
                   {t('打开 Telegram 搜索')}{' '}

@@ -164,6 +164,7 @@ export type SiteSettings = {
   'telegram_bot.enabled': boolean
   'telegram_bot.token': string
   'telegram_bot.public': boolean
+  'telegram_bot.login_enabled': boolean
   'glass.enabled': boolean
   'glass.accent': string
   'glass.radius': number

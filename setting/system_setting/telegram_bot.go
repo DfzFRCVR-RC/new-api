@@ -13,6 +13,8 @@ type TelegramBotSettings struct {
 	// false: 未绑定的用户什么都收不到（仅回复"未开放"）
 	// true:  未绑定的用户会被引导注册
 	Public bool `json:"public"`
+	// LoginEnabled 是否允许通过机器人登录网页
+	LoginEnabled bool `json:"login_enabled"`
 	// CodeTTL 验证码有效期（秒），固定 300
 	CodeTTL int `json:"code_ttl"`
 	// LinkTTL 链接有效期（秒），固定 3600
@@ -23,7 +25,8 @@ var defaultTelegramBotSettings = TelegramBotSettings{
 	Enabled: false,
 	Token:   "",
 	Public:  false,
-	CodeTTL: 300,
+	LoginEnabled: false,
+	CodeTTL:      300,
 	LinkTTL: 3600,
 }
 

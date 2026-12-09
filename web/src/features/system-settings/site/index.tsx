@@ -57,6 +57,7 @@ const defaultSiteSettings: SiteSettings = {
   'telegram_bot.enabled': false,
   'telegram_bot.token': '',
   'telegram_bot.public': false,
+  'telegram_bot.login_enabled': false,
   'glass.enabled': false,
   'glass.accent': '#007AFF',
   'glass.radius': 28,
