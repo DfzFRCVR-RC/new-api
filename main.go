@@ -1,6 +1,7 @@
 package main
 
 import (
+	"github.com/QuantumNous/new-api/service/telegrambot"
 	"bytes"
 	"context"
 	"embed"
@@ -389,6 +390,13 @@ func InitResources() error {
 
 	// 启动系统监控
 	common.StartSystemMonitor()
+
+	// 启动 Telegram Bot（配置启用时）
+	go func() {
+		if err := telegrambot.Get().Start(); err != nil {
+			common.SysLog("[telegram-bot] start failed: " + err.Error())
+		}
+	}()
 
 	// Initialize i18n
 	err = i18n.Init()

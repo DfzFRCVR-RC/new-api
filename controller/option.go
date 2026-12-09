@@ -1,6 +1,7 @@
 package controller
 
 import (
+	"github.com/QuantumNous/new-api/service/telegrambot"
 	"errors"
 	"fmt"
 	"net/http"
@@ -436,6 +437,16 @@ func UpdateOption(c *gin.Context) {
 	recordManageAudit(c, "option.update", map[string]any{
 		"key": option.Key,
 	})
+
+	// Telegram Bot 配置变更时重启机器人
+	if strings.HasPrefix(option.Key, "telegram_bot.") {
+		go func() {
+			if err := telegrambot.Get().Restart(); err != nil {
+				common.SysLog("[telegram-bot] restart failed: " + err.Error())
+			}
+		}()
+	}
+
 	c.JSON(http.StatusOK, gin.H{
 		"success": true,
 		"message": "",

@@ -54,6 +54,9 @@ const defaultSiteSettings: SiteSettings = {
   'username.allow_user_withdraw': true,
   'username.notify_on_review': false,
   // 外观设置
+  'telegram_bot.enabled': false,
+  'telegram_bot.token': '',
+  'telegram_bot.public': false,
   'glass.enabled': false,
   'glass.accent': '#007AFF',
   'glass.radius': 28,

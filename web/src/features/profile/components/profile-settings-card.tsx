@@ -27,6 +27,7 @@ import type { UserProfile } from '../types'
 import { AvatarUploadCard } from './avatar-upload-card'
 import { CollapsibleSection } from './collapsible-section'
 import { ProfileInfoCard } from './profile-info-card'
+import { TelegramBindCard } from './telegram-bind-card'
 import { UsernameApplyCard } from './username-apply-card'
 import { NotificationTab } from './tabs/notification-tab'
 
@@ -83,6 +84,9 @@ export function ProfileSettingsCard({
       </CollapsibleSection>
       <CollapsibleSection title={t('用户名')} description={t('登录用名称，需提交申请')}>
         <UsernameApplyCard username={profile?.username} />
+      </CollapsibleSection>
+      <CollapsibleSection title={t('Telegram 机器人')} description={t('绑定后可在机器人里操作账号')}>
+        <TelegramBindCard />
       </CollapsibleSection>
       <div className='px-3 pt-4 pb-4 sm:px-5 sm:pt-5 sm:pb-5'>
         <NotificationTab

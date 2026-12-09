@@ -161,6 +161,9 @@ export type SiteSettings = {
   'avatar.denied_user_ids': string
   'avatar.allow_base64': boolean
   'avatar.min_role': number
+  'telegram_bot.enabled': boolean
+  'telegram_bot.token': string
+  'telegram_bot.public': boolean
   'glass.enabled': boolean
   'glass.accent': string
   'glass.radius': number

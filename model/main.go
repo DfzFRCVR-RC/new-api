@@ -377,6 +377,10 @@ func migrateDB() error {
 		&AuthzRole{},
 		&UserAccessToken{},
 		&UsernameRequest{},
+		&TelegramBotLink{},
+		&TelegramLoginCode{},
+		&TelegramLoginLink{},
+		&TelegramBotSession{},
 	)
 	if err != nil {
 		return err
