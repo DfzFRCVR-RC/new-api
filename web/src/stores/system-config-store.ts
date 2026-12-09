@@ -39,6 +39,15 @@ export interface CurrencyConfig {
 }
 
 export interface SystemConfig {
+  appearance?: {
+    background_image?: string
+    background_opacity?: number
+    background_blur?: number
+    background_fixed?: boolean
+    font_family?: string
+    font_url?: string
+    font_weight?: string
+  }
   systemName: string
   logo: string
   footerHtml?: string

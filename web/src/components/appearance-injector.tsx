@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 
-import { useSystemConfig } from '@/stores/system-config-store'
+import { useSystemConfigStore } from '@/stores/system-config-store'
 
 const STYLE_ID = 'custom-appearance-style'
 const LINK_ID = 'custom-font-link'
@@ -20,7 +20,7 @@ type Appearance = {
  * 全部为空时不产生任何副作用，保持原样。
  */
 export function AppearanceInjector() {
-  const config = useSystemConfig() as unknown as { appearance?: Appearance }
+  const config = useSystemConfigStore((s) => s.config)
   const ap = config?.appearance
 
   useEffect(() => {
