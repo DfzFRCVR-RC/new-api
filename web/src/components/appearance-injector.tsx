@@ -101,7 +101,6 @@ export function AppearanceInjector() {
 
     if (bg) {
       const opacity = typeof ap.background_opacity === 'number' ? ap.background_opacity : 1
-      const blur = typeof ap.background_blur === 'number' ? ap.background_blur : 0
       const fixed = ap.background_fixed !== false
       rules.push(`
         html body {

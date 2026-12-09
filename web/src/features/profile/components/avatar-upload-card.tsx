@@ -1,4 +1,4 @@
-import { Loader2, Pencil, Trash2, X } from 'lucide-react'
+import { Loader2, Pencil, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'

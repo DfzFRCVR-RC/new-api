@@ -36,8 +36,12 @@ jobs:
         run: |
           cd web
           bun install --frozen-lockfile
-          # 先做类型检查（bun check -b），再打包。类型错误在这里就会失败
-          VITE_REACT_APP_VERSION=$VERSION bun run build:check
+          # 先跑一次 rsbuild 生成 routeTree.gen.ts（不产出成品）
+          VITE_REACT_APP_VERSION=$VERSION npx rsbuild build --no-minimize > /dev/null 2>&1 || true
+          # 再做类型检查，此时 routeTree 已是最新
+          bun check -b
+          # 正式打包
+          VITE_REACT_APP_VERSION=$VERSION bun run build
           cd ..
 
       - name: Set up Go
