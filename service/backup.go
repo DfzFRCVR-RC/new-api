@@ -383,10 +383,11 @@ func RestoreBackup(raw []byte, password string) (*BackupManifest, error) {
 		}
 		return nil, fmt.Errorf("恢复后初始化失败: %w", err)
 	}
+	// 先建好配置映射表，才能把新库里的配置灌进去
+	model.InitOptionMap()
 	if err := model.LoadOptionsFromDatabase(); err != nil {
 		return nil, fmt.Errorf("重新加载配置失败: %w", err)
 	}
-	model.InitOptionMap()
 	_ = os.Remove(rollbackPath)
 	return manifest, nil
 }

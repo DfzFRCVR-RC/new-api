@@ -61,12 +61,12 @@ func TestCreateBackupBundleAgainstSQLiteFile(t *testing.T) {
 	model.DB = db
 	common.SQLitePath = dbPath
 	t.Cleanup(func() {
+		model.DB = previousDB
+		common.SQLitePath = previousPath
 		sqlDB, dbErr := db.DB()
 		if dbErr == nil {
 			_ = sqlDB.Close()
 		}
-		model.DB = previousDB
-		common.SQLitePath = previousPath
 	})
 
 	require.NoError(t, db.Create(&model.User{Username: "backup-user", Password: "x", AffCode: "aff-backup"}).Error)
@@ -100,12 +100,12 @@ func TestSnapshotIncludesUncheckpointedWALData(t *testing.T) {
 	model.DB = db
 	common.SQLitePath = dsn
 	t.Cleanup(func() {
+		model.DB = previousDB
+		common.SQLitePath = previousPath
 		sqlDB, dbErr := db.DB()
 		if dbErr == nil {
 			_ = sqlDB.Close()
 		}
-		model.DB = previousDB
-		common.SQLitePath = previousPath
 	})
 
 	require.NoError(t, db.Create(&model.User{Username: "wal-user", Password: "x", AffCode: "aff-wal"}).Error)
@@ -148,12 +148,12 @@ func TestRestoreBackupRoundTrip(t *testing.T) {
 	model.DB = db
 	common.SQLitePath = dbPath
 	t.Cleanup(func() {
+		model.DB = previousDB
+		common.SQLitePath = previousPath
 		sqlDB, dbErr := db.DB()
 		if dbErr == nil {
 			_ = sqlDB.Close()
 		}
-		model.DB = previousDB
-		common.SQLitePath = previousPath
 	})
 
 	require.NoError(t, db.Create(&model.User{Username: "before-backup", Password: "x", AffCode: "aff-before"}).Error)
@@ -202,12 +202,12 @@ func TestRestoreRejectsWrongPassword(t *testing.T) {
 	model.DB = db
 	common.SQLitePath = dbPath
 	t.Cleanup(func() {
+		model.DB = previousDB
+		common.SQLitePath = previousPath
 		sqlDB, dbErr := db.DB()
 		if dbErr == nil {
 			_ = sqlDB.Close()
 		}
-		model.DB = previousDB
-		common.SQLitePath = previousPath
 	})
 
 	require.NoError(t, db.Create(&model.User{Username: "keep-me", Password: "x", AffCode: "aff-keep"}).Error)
@@ -220,4 +220,31 @@ func TestRestoreRejectsWrongPassword(t *testing.T) {
 	var count int64
 	require.NoError(t, model.DB.Model(&model.User{}).Where("username = ?", "keep-me").Count(&count).Error)
 	assert.Equal(t, int64(1), count, "口令错误时不得改动原数据")
+}
+
+// 回归：LOG_DB 与 DB 同一个连接时，CloseDB 重复调用不能崩。
+// 为避免污染同包其他测试，这里直接验证底层关闭语义，不改动全局 DB 指针。
+func TestCloseDBIsIdempotent(t *testing.T) {
+	dir := t.TempDir()
+	dbPath := filepath.Join(dir, "close-twice.db")
+
+	db, err := gorm.Open(sqlite.Open(dbPath), &gorm.Config{})
+	require.NoError(t, err)
+	require.NoError(t, db.AutoMigrate(&model.User{}))
+
+	// 模拟单库部署：LOG_DB 与 DB 是同一个连接
+	previousDB := model.DB
+	previousLogDB := model.LOG_DB
+	model.DB = db
+	model.LOG_DB = db
+	t.Cleanup(func() {
+		model.DB = previousDB
+		model.LOG_DB = previousLogDB
+	})
+
+	require.NoError(t, model.CloseDB())
+	assert.Nil(t, model.DB, "关闭后指针应置空，避免再次关闭同一连接")
+	assert.NotPanics(t, func() {
+		_ = model.CloseDB()
+	}, "重复关闭不能触发空指针")
 }

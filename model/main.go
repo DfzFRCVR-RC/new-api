@@ -714,13 +714,21 @@ func closeDB(db *gorm.DB) error {
 }
 
 func CloseDB() error {
-	if LOG_DB != DB {
-		err := closeDB(LOG_DB)
-		if err != nil {
+	// LOG_DB 与 DB 在单库部署下是同一个连接，关闭一次后必须置空，
+	// 否则再次调用会重复关闭同一个连接并触发空指针。
+	mainDB := DB
+	logDB := LOG_DB
+	DB = nil
+	LOG_DB = nil
+	if logDB != nil && logDB != mainDB {
+		if err := closeDB(logDB); err != nil {
 			return err
 		}
 	}
-	return closeDB(DB)
+	if mainDB == nil {
+		return nil
+	}
+	return closeDB(mainDB)
 }
 
 // checkMySQLChineseSupport ensures the MySQL connection and current schema
