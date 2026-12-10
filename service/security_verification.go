@@ -656,3 +656,30 @@ func GetOAuthVerificationBinding(identity AuthIdentity, scope, provider string) 
 	}
 	return "", ErrVerificationUnavailable
 }
+
+// CompleteSudoVerification reuses a valid sudo token as the step-up credential
+// for one operation. The method name is taken from the scope's own policy so the
+// downstream authorization checks behave exactly like a fresh verification.
+func CompleteSudoVerification(identity AuthIdentity, operation VerificationOperation) (*SecurityProof, error) {
+	binding, err := BindVerificationOperation(operation)
+	if err != nil {
+		return nil, err
+	}
+	if err := ValidateStepUpIdentity(identity); err != nil {
+		return nil, err
+	}
+	requirements, err := RequireVerificationMethod(identity, binding.Scope, VerificationMethodPassword)
+	if err == nil && len(requirements.Methods) > 0 {
+		return CompleteSecurityVerification(identity, binding, VerificationMethodPassword)
+	}
+	requirements, err = GetVerificationRequirements(identity, binding.Scope)
+	if err != nil {
+		return nil, err
+	}
+	for _, option := range requirements.Methods {
+		if option.Available {
+			return CompleteSecurityVerification(identity, binding, option.Method)
+		}
+	}
+	return nil, ErrVerificationUnavailable
+}

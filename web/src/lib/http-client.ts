@@ -30,6 +30,7 @@ import {
   getServerErrorMessage,
   safeServerErrorMessage,
 } from '@/lib/server-error-message'
+import { getSudoToken } from '@/lib/sudo-mode'
 import { useAuthStore } from '@/stores/auth-store'
 
 declare module 'axios' {
@@ -145,6 +146,11 @@ api.interceptors.response.use(
 )
 
 api.interceptors.request.use(async (config) => {
+  // sudo 免验证期内，敏感操作直接带上 sudo 令牌，后端会把它换成一次性 proof。
+  const sudoToken = getSudoToken()
+  if (sudoToken && !config.headers.has('X-Sudo-Token')) {
+    config.headers.set('X-Sudo-Token', sudoToken)
+  }
   if (config.singleUseAuthorization || config.headers.has('X-Security-Proof')) {
     // Refresh before spending a proof/flow, never by replaying its request.
     config.skipAuthRefresh = true

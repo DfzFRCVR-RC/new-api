@@ -45,10 +45,13 @@ func RequireSecurityProof(c *gin.Context, operation service.VerificationOperatio
 	}
 	raw := strings.TrimSpace(c.GetHeader("X-Security-Proof"))
 	if raw == "" {
+		raw = strings.TrimSpace(c.GetHeader("X-Sudo-Token"))
+	}
+	if raw == "" {
 		securityProofError(c, "SECURITY_PROOF_REQUIRED", "Additional verification required")
 		return nil
 	}
-	authorization, err := service.ConsumeOperationProof(raw, identity, operation)
+	authorization, err := consumeProofOrSudo(raw, identity, operation)
 	if err != nil {
 		switch {
 		case errors.Is(err, service.ErrAuthTokenExpired):
@@ -77,6 +80,27 @@ func RequireSecurityProof(c *gin.Context, operation service.VerificationOperatio
 		return nil
 	}
 	return authorization
+}
+
+// consumeProofOrSudo accepts either a one-shot security proof or a sudo token
+// issued by the unlock endpoint. A sudo token is exchanged for a real proof and
+// consumed immediately, so every downstream authorization check stays intact.
+func consumeProofOrSudo(raw string, identity service.AuthIdentity, operation service.VerificationOperation) (*model.AuthFlowAuthorization, error) {
+	authorization, err := service.ConsumeOperationProof(raw, identity, operation)
+	if err == nil {
+		return authorization, nil
+	}
+	if !errors.Is(err, service.ErrAuthTokenInvalid) && !errors.Is(err, service.ErrAuthTokenExpired) {
+		return nil, err
+	}
+	if _, sudoErr := service.ParseSudoToken(raw, identity); sudoErr != nil {
+		return nil, err
+	}
+	proof, sudoErr := service.CompleteSudoVerification(identity, operation)
+	if sudoErr != nil {
+		return nil, sudoErr
+	}
+	return service.ConsumeOperationProof(proof.ProofToken, identity, operation)
 }
 
 func securityProofError(c *gin.Context, code, message string) {

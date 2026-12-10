@@ -19,6 +19,7 @@ For commercial licensing, please contact support@quantumnous.com
 import { useCallback, useEffect, useReducer, useRef, useState } from 'react'
 
 import { AuthOperationError } from '@/lib/secure-verification'
+import { getSudoToken, isSudoActive } from '@/lib/sudo-mode'
 import type { AuthBundle } from '@/stores/auth-store'
 
 import type { PasskeyDomains } from '../../passkey/assertion'
@@ -158,6 +159,19 @@ export function useSecureVerification() {
   useEffect(() => cancel, [cancel])
 
   const loadRequirements = useCallback(async (current: PendingVerification) => {
+    // sudo 免验证期内不再弹窗：直接用 sudo 令牌顶替一次性 proof。
+    if (current.kind === 'operation' && isSudoActive() && getSudoToken()) {
+      const request = current.request
+      pending.current = null
+      dispatch({ type: 'reset' })
+      current.resolve({
+        proof_token: getSudoToken() as string,
+        expires_at: 0,
+        method: 'password',
+        scope: request.scope,
+      })
+      return
+    }
     dispatch({ type: 'loading', request: current.request })
     try {
       const requirements =

@@ -29,6 +29,7 @@ import { AvatarUploadCard } from './avatar-upload-card'
 import { CollapsibleSection } from './collapsible-section'
 import { ProfileInfoCard } from './profile-info-card'
 import { TelegramBindCard } from './telegram-bind-card'
+import { SudoModeCard } from './sudo-mode-card'
 import { UsernameApplyCard } from './username-apply-card'
 import { NotificationTab } from './tabs/notification-tab'
 
@@ -54,6 +55,7 @@ export function ProfileSettingsCard({
   const { t } = useTranslation()
   // 通知方式里点 Telegram（未绑定）时，自动展开绑定区
   const [tgSectionOpen, setTgSectionOpen] = useState(false)
+  const isAdmin = (profile?.role ?? 0) >= 10
 
   if (loading) {
     return (
@@ -92,6 +94,14 @@ export function ProfileSettingsCard({
       >
         <UsernameApplyCard username={profile?.username} />
       </CollapsibleSection>
+      {isAdmin ? (
+        <CollapsibleSection
+          title={t('管理员模式')}
+          description={t('输一次密码，5 分钟内敏感操作免验证')}
+        >
+          <SudoModeCard />
+        </CollapsibleSection>
+      ) : null}
       <CollapsibleSection
         title={t('Telegram 机器人')}
         description={t('绑定后可在机器人里操作账号')}
