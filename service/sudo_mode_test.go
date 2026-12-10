@@ -83,3 +83,22 @@ func TestCompleteSudoVerificationIssuesUsableProof(t *testing.T) {
 	_, err = ConsumeOperationProof(proof.ProofToken, identity, operation)
 	assert.Error(t, err)
 }
+
+func TestSudoDoesNotOverridePasskeyOnlyScope(t *testing.T) {
+	useTestSessionSecret(t)
+	identity := sudoTestIdentity(t)
+
+	// 未注册 Passkey 时，注册 Passkey 只认 Passkey，sudo 不能顶替。
+	operation := VerificationOperation{Scope: VerificationScopePasskeyRegister}
+	if SudoCoversOperation(identity, VerificationScopePasskeyRegister) {
+		t.Skip("测试环境已启用 Passkey 策略，跳过")
+	}
+	_, err := CompleteSudoVerification(identity, operation)
+	assert.Error(t, err)
+}
+
+func TestSudoCoversPasswordScope(t *testing.T) {
+	useTestSessionSecret(t)
+	identity := sudoTestIdentity(t)
+	assert.True(t, SudoCoversOperation(identity, VerificationScopeAdminUserManage))
+}

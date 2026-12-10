@@ -658,8 +658,9 @@ func GetOAuthVerificationBinding(identity AuthIdentity, scope, provider string) 
 }
 
 // CompleteSudoVerification reuses a valid sudo token as the step-up credential
-// for one operation. The method name is taken from the scope's own policy so the
-// downstream authorization checks behave exactly like a fresh verification.
+// for one operation. It only stands in for password verification: scopes that
+// require an enrolled factor such as a Passkey or 2FA still need that factor,
+// so the operation-to-method policy is never widened by sudo mode.
 func CompleteSudoVerification(identity AuthIdentity, operation VerificationOperation) (*SecurityProof, error) {
 	binding, err := BindVerificationOperation(operation)
 	if err != nil {
@@ -668,18 +669,23 @@ func CompleteSudoVerification(identity AuthIdentity, operation VerificationOpera
 	if err := ValidateStepUpIdentity(identity); err != nil {
 		return nil, err
 	}
-	requirements, err := RequireVerificationMethod(identity, binding.Scope, VerificationMethodPassword)
-	if err == nil && len(requirements.Methods) > 0 {
-		return CompleteSecurityVerification(identity, binding, VerificationMethodPassword)
+	if !SudoCoversOperation(identity, binding.Scope) {
+		return nil, ErrProofMethod
 	}
-	requirements, err = GetVerificationRequirements(identity, binding.Scope)
-	if err != nil {
-		return nil, err
+	return CompleteSecurityVerification(identity, binding, VerificationMethodPassword)
+}
+
+// SudoCoversOperation reports whether password verification satisfies the scope.
+// A scope whose only methods are enrolled factors keeps requiring them.
+func SudoCoversOperation(identity AuthIdentity, scope string) bool {
+	requirements, err := GetVerificationRequirements(identity, scope)
+	if err != nil || requirements == nil {
+		return false
 	}
 	for _, option := range requirements.Methods {
-		if option.Available {
-			return CompleteSecurityVerification(identity, binding, option.Method)
+		if option.Method == VerificationMethodPassword && option.Available {
+			return true
 		}
 	}
-	return nil, ErrVerificationUnavailable
+	return false
 }

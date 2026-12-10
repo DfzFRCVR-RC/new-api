@@ -19,7 +19,7 @@ For commercial licensing, please contact support@quantumnous.com
 import { useCallback, useEffect, useReducer, useRef, useState } from 'react'
 
 import { AuthOperationError } from '@/lib/secure-verification'
-import { getSudoToken, isSudoActive } from '@/lib/sudo-mode'
+import { getSudoToken, isSudoActive, unlockSudo } from '@/lib/sudo-mode'
 import type { AuthBundle } from '@/stores/auth-store'
 
 import type { PasskeyDomains } from '../../passkey/assertion'
@@ -160,17 +160,31 @@ export function useSecureVerification() {
 
   const loadRequirements = useCallback(async (current: PendingVerification) => {
     // sudo 免验证期内不再弹窗：直接用 sudo 令牌顶替一次性 proof。
+    // sudo 只代表密码这一类验证，若该操作只认 Passkey/2FA，仍走正常流程。
     if (current.kind === 'operation' && isSudoActive() && getSudoToken()) {
-      const request = current.request
-      pending.current = null
-      dispatch({ type: 'reset' })
-      current.resolve({
-        proof_token: getSudoToken() as string,
-        expires_at: 0,
-        method: 'password',
-        scope: request.scope,
-      })
-      return
+      try {
+        const requirements = await checkVerificationMethods(
+          current.request.scope,
+          current.controller.signal
+        )
+        const passwordOnlyUsable = requirements.methods.some(
+          (option) => option.method === 'password' && option.available
+        )
+        if (passwordOnlyUsable) {
+          const request = current.request
+          pending.current = null
+          dispatch({ type: 'reset' })
+          current.resolve({
+            proof_token: getSudoToken() as string,
+            expires_at: 0,
+            method: 'password',
+            scope: request.scope,
+          })
+          return
+        }
+      } catch {
+        // 查询失败就退回正常验证流程
+      }
     }
     dispatch({ type: 'loading', request: current.request })
     try {
@@ -327,6 +341,10 @@ export function useSecureVerification() {
             }
           )
           if (pending.current !== current) return
+          // 密码验证通过后自动开启 5 分钟免验证，后续敏感操作不再弹窗。
+          if (input.method === 'password' && !isSudoActive()) {
+            void unlockSudo({ password: input.password }).catch(() => {})
+          }
           current.resolve(proof)
         }
         pending.current = null

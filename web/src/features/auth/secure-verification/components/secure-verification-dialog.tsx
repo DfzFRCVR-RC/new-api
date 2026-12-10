@@ -17,7 +17,7 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 For commercial licensing, please contact support@quantumnous.com
 */
 import { KeyRound, Loader2, ShieldCheck } from 'lucide-react'
-import { useId } from 'react'
+import { useId, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { Dialog } from '@/components/dialog'
@@ -25,6 +25,7 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { isSudoActive, unlockSudo } from '@/lib/sudo-mode'
 
 import type { PasskeyDomains } from '../../passkey/assertion'
 import { PasskeyDomainSelector } from '../../passkey/components/passkey-domain-selector'
@@ -55,6 +56,8 @@ export function SecureVerificationDialog(props: SecureVerificationDialogProps) {
   const { t } = useTranslation()
   const inputId = useId()
   const state = props.state
+  // 勾选后本次密码验证同时开启 5 分钟免验证，后续敏感操作不再弹窗。
+  const [remember, setRemember] = useState(true)
   if (state.phase === 'idle') return null
   const ready =
     state.phase === 'ready' || state.phase === 'verifying' ? state : null
@@ -152,7 +155,17 @@ export function SecureVerificationDialog(props: SecureVerificationDialogProps) {
           id={formId}
           onSubmit={(event) => {
             event.preventDefault()
-            if (canVerify) void props.onVerify()
+            if (!canVerify) return
+            if (
+              remember &&
+              input?.method === 'password' &&
+              !login &&
+              !isSudoActive()
+            ) {
+              // 顺手开启免验证期，失败不阻塞本次操作
+              void unlockSudo({ password: input.password }).catch(() => {})
+            }
+            void props.onVerify()
           }}
           className='space-y-4 py-2'
         >
@@ -197,6 +210,18 @@ export function SecureVerificationDialog(props: SecureVerificationDialogProps) {
                     })
                   }
                 />
+                {!login && (
+                  <label className='text-muted-foreground flex cursor-pointer items-center gap-2 pt-1 text-xs'>
+                    <input
+                      type='checkbox'
+                      checked={remember}
+                      disabled={verifying}
+                      onChange={(event) => setRemember(event.target.checked)}
+                      className='accent-primary size-3.5'
+                    />
+                    {t('5 分钟内免验证（期间所有敏感操作都不再弹窗）')}
+                  </label>
+                )}
               </TabsContent>
               <TabsContent value='2fa' className='space-y-2'>
                 <Label htmlFor={inputId}>
