@@ -5,6 +5,7 @@ import (
 
 	"github.com/QuantumNous/new-api/controller"
 	"github.com/QuantumNous/new-api/middleware"
+	"github.com/QuantumNous/new-api/service"
 	"github.com/QuantumNous/new-api/service/authz"
 
 	// Import oauth package to register providers via init()
@@ -371,6 +372,25 @@ func SetApiRouter(router *gin.Engine) {
 			systemInfoRoute.GET("/sync", controller.GetNodeSync)
 			systemInfoRoute.DELETE("/stale-instances", controller.DeleteStaleSystemInstances)
 			systemInfoRoute.DELETE("/instances/:node_name", controller.DeleteStaleSystemInstance)
+		}
+
+		// 备份与恢复：仅 Root，恢复额外要求 sudo 验证
+		backupRoute := apiRouter.Group("/backup")
+		backupRoute.Use(middleware.RootAuth())
+		{
+			backupRoute.GET("/status", middleware.DisableCache(), controller.BackupStatus)
+			backupRoute.POST("/export", middleware.CriticalRateLimit(), middleware.DisableCache(), controller.ExportBackup)
+			backupRoute.POST("/inspect", middleware.CriticalRateLimit(), controller.InspectBackup)
+			backupRoute.POST("/restore",
+				middleware.CriticalRateLimit(),
+				middleware.DisableCache(),
+				func(c *gin.Context) {
+					if middleware.RequireSecurityProof(c, service.VerificationOperation{Scope: service.VerificationScopeBackupRestore}) == nil {
+						return
+					}
+					c.Next()
+				},
+				controller.RestoreBackup)
 		}
 
 		dataRoute := apiRouter.Group("/data")
