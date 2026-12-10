@@ -295,7 +295,7 @@ export function SubscriptionPurchaseDialog(props: Props) {
           <Alert>
             <AlertDescription>
               {t(
-                'This plan is not open for direct purchase, please contact the administrator'
+                '该套餐禁止购买，请联系管理员开通'
               )}
             </AlertDescription>
           </Alert>

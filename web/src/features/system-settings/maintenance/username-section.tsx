@@ -64,13 +64,13 @@ export function UsernameSection({ defaults }: { defaults: UsernameValues }) {
   }
 
   return (
-    <SettingsSection title={t('用户名修改')}>
+    <SettingsSection title={t('用户名')}>
       <div className='space-y-6'>
         <div className='flex items-start justify-between gap-4 rounded-lg border p-3'>
           <div className='space-y-1'>
             <Label className='text-sm font-medium'>{t('允许用户提交改名申请')}</Label>
             <p className='text-muted-foreground text-xs'>
-              {t('关闭后：用户端看不到申请入口，即使直接调用接口也会被拒绝')}
+              {t('关闭后用户看不到申请入口')}
             </p>
           </div>
           <Switch checked={allowApply} onCheckedChange={setAllowApply} />
@@ -80,7 +80,7 @@ export function UsernameSection({ defaults }: { defaults: UsernameValues }) {
           <div className='space-y-1'>
             <Label className='text-sm font-medium'>{t('允许管理员直接改名')}</Label>
             <p className='text-muted-foreground text-xs'>
-              {t('关闭后：管理员也只能通过审批流程改名，不能在用户列表直接修改')}
+              {t('关闭后管理员也只能走审批')}
             </p>
           </div>
           <Switch checked={allowAdmin} onCheckedChange={setAllowAdmin} />
@@ -90,7 +90,7 @@ export function UsernameSection({ defaults }: { defaults: UsernameValues }) {
           <div className='space-y-1'>
             <Label className='text-sm font-medium'>{t('允许用户撤回申请')}</Label>
             <p className='text-muted-foreground text-xs'>
-              {t('关闭后：用户提交申请后只能等管理员处理')}
+              {t('关闭后只能等管理员处理')}
             </p>
           </div>
           <Switch checked={allowWithdraw} onCheckedChange={setAllowWithdraw} />
@@ -98,9 +98,9 @@ export function UsernameSection({ defaults }: { defaults: UsernameValues }) {
 
         <div className='flex items-start justify-between gap-4 rounded-lg border p-3'>
           <div className='space-y-1'>
-            <Label className='text-sm font-medium'>{t('审批结果发邮件通知')}</Label>
+            <Label className='text-sm font-medium'>{t('审批通知')}</Label>
             <p className='text-muted-foreground text-xs'>
-              {t('默认关闭。开启后每个用户 24 小时内最多收到 1 封，防止邮箱被刷')}
+              {t('通过或拒绝时发 Telegram 消息，未绑定则不发')}
             </p>
           </div>
           <Switch checked={notifyOnReview} onCheckedChange={setNotifyOnReview} />

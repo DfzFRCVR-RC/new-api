@@ -156,10 +156,6 @@ func AdminCreateSubscriptionPlan(c *gin.Context) {
 		common.ApiErrorT(c, "Price cannot be negative")
 		return
 	}
-	if req.Plan.PriceAmount > 9999 {
-		common.ApiErrorT(c, "Price cannot exceed 9999")
-		return
-	}
 	if req.Plan.Currency == "" {
 		req.Plan.Currency = "USD"
 	}
@@ -236,10 +232,6 @@ func AdminUpdateSubscriptionPlan(c *gin.Context) {
 	}
 	if req.Plan.PriceAmount < 0 {
 		common.ApiErrorT(c, "Price cannot be negative")
-		return
-	}
-	if req.Plan.PriceAmount > 9999 {
-		common.ApiErrorT(c, "Price cannot exceed 9999")
 		return
 	}
 	req.Plan.Id = id

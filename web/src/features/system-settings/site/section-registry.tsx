@@ -19,7 +19,6 @@ For commercial licensing, please contact support@quantumnous.com
 import { SystemInfoSection } from '../general/system-info-section'
 import { AppearanceSection } from '../maintenance/appearance-section'
 import { AvatarSection } from '../maintenance/avatar-section'
-import { TelegramBotSection } from '../maintenance/telegram-bot-section'
 import { UsernameSection } from '../maintenance/username-section'
 import {
   parseHeaderNavModules,
@@ -64,23 +63,10 @@ function toStr(v: unknown, fallback = ''): string {
 }
 
 const SITE_SECTIONS = [
-  {
-    id: 'telegram-bot',
-    titleKey: 'Telegram 机器人',
-    build: (settings: SiteSettings) => (
-      <TelegramBotSection
-        defaults={{
-          enabled: toBool(settings['telegram_bot.enabled'], false),
-          token: toStr(settings['telegram_bot.token']),
-          public: toBool(settings['telegram_bot.public'], false),
-          login_enabled: toBool(settings['telegram_bot.login_enabled'], false),
-        }}
-      />
-    ),
-  },
+
   {
     id: 'username',
-    titleKey: '用户名修改',
+    titleKey: '用户名',
     build: (settings: SiteSettings) => (
       <UsernameSection
         defaults={{
@@ -96,7 +82,7 @@ const SITE_SECTIONS = [
   },
   {
     id: 'appearance',
-    titleKey: '外观自定义',
+    titleKey: '外观',
     build: (settings: SiteSettings) => (
       <AppearanceSection
         defaults={{
@@ -115,7 +101,7 @@ const SITE_SECTIONS = [
   },
   {
     id: 'avatar',
-    titleKey: '头像设置',
+    titleKey: '头像',
     build: (settings: SiteSettings) => (
       <AvatarSection
         defaults={{

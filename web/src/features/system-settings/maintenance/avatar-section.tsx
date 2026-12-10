@@ -98,14 +98,14 @@ export function AvatarSection({ defaults }: Props) {
   }
 
   return (
-    <SettingsSection title={t('头像设置')}>
+    <SettingsSection title={t('头像')}>
       <div className='space-y-6'>
         {/* ---- 总开关 ---- */}
         <div className='flex items-start justify-between gap-4 rounded-lg border p-3'>
           <div className='space-y-1'>
             <Label className='text-sm font-medium'>{t('允许用户修改头像')}</Label>
             <p className='text-muted-foreground text-xs'>
-              {t('关闭后：所有人（包括白名单）都无法修改或清除头像，已有头像继续显示；只有管理员能代改')}
+              {t('关闭后所有人都不能改，已有头像继续显示')}
             </p>
           </div>
           <Switch checked={enabled} onCheckedChange={setEnabled} />
@@ -115,7 +115,7 @@ export function AvatarSection({ defaults }: Props) {
         <div className='space-y-2'>
           <Label className='text-sm font-medium'>{t('允许修改的分组')}</Label>
           <p className='text-muted-foreground text-xs'>
-            {t('不选 = 不限制分组。点选下方分组添加限制。')}
+            {t('不选则不限制分组')}
           </p>
           {groupOptions.length === 0 ? (
             <p className='text-muted-foreground text-xs'>{t('暂无分组数据')}</p>
@@ -146,7 +146,7 @@ export function AvatarSection({ defaults }: Props) {
         <div className='space-y-2 border-t pt-4'>
           <Label className='text-sm font-medium'>{t('白名单（额外允许）')}</Label>
           <p className='text-muted-foreground text-xs'>
-            {t('白名单用户不受分组限制；但总开关关闭时同样无法修改。')}
+            {t('不受分组限制，总开关关闭时照样不行')}
           </p>
           <UserPicker value={allowIds} onChange={setAllowIds} />
         </div>
@@ -155,7 +155,7 @@ export function AvatarSection({ defaults }: Props) {
         <div className='space-y-2 border-t pt-4'>
           <Label className='text-sm font-medium'>{t('黑名单（禁止修改）')}</Label>
           <p className='text-muted-foreground text-xs'>
-            {t('黑名单优先级最高，即使在白名单或允许的分组中也会被拒绝。')}
+            {t('优先级最高，白名单也不能例外')}
           </p>
           <UserPicker value={denyIds} onChange={setDenyIds} />
         </div>
@@ -164,7 +164,7 @@ export function AvatarSection({ defaults }: Props) {
         <div className='space-y-2 border-t pt-4'>
           <Label className='text-sm font-medium'>{t('最低可修改角色')}</Label>
           <p className='text-muted-foreground text-xs'>
-            {t('低于该角色的用户无法修改头像；Root 永远可用')}
+            {t('低于该角色不能改，Root 不受限')}
           </p>
           <div className='flex flex-wrap gap-1.5'>
             {[
@@ -198,7 +198,7 @@ export function AvatarSection({ defaults }: Props) {
             inputMode='numeric'
           />
           <p className='text-muted-foreground text-xs'>
-            {t('头像使用图片直链，由浏览器直接加载，不经过本站服务器')}
+            {t('图片直链，由浏览器直接加载')}
           </p>
         </div>
 

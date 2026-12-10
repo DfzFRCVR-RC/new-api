@@ -56,7 +56,7 @@ export function TelegramBotSection({ defaults }: { defaults: TelegramBotValues }
           <div className='space-y-1'>
             <Label className='text-sm font-medium'>{t('启用机器人')}</Label>
             <p className='text-muted-foreground text-xs'>
-              {t('使用长轮询接收消息，不需要公网地址。与原生 Telegram 登录互不影响。')}
+              {t('不启用时机器人不回复任何消息')}
             </p>
           </div>
           <Switch checked={enabled} onCheckedChange={setEnabled} />
@@ -70,26 +70,13 @@ export function TelegramBotSection({ defaults }: { defaults: TelegramBotValues }
             placeholder='123456789:ABCdefGHIjklMNOpqrSTUvwxYZ'
             className='h-9 font-mono text-xs'
           />
-          <p className='text-muted-foreground text-xs'>
-            {t('从 @BotFather 获取。保存后机器人会自动重启。')}
-          </p>
         </div>
 
         <div className='flex items-start justify-between gap-4 rounded-lg border p-3'>
           <div className='space-y-1'>
-            <Label className='text-sm font-medium'>{t('对外开放')}</Label>
+            <Label className='text-sm font-medium'>{t('允许使用机器人登录')}</Label>
             <p className='text-muted-foreground text-xs'>
-              {t('关闭：未绑定的用户只会收到「未开放」提示。开启：会引导新用户注册并绑定。')}
-            </p>
-          </div>
-          <Switch checked={isPublic} onCheckedChange={setIsPublic} />
-        </div>
-
-        <div className='flex items-start justify-between gap-4 rounded-lg border p-3'>
-          <div className='space-y-1'>
-            <Label className='text-sm font-medium'>{t('允许机器人登录网页')}</Label>
-            <p className='text-muted-foreground text-xs'>
-              {t('开启后登录页可用「Telegram 登录」：输入用户名或邮箱，验证码会发到已绑定的机器人')}
+              {t('登录页可用「Telegram 机器人登录」，验证码发到已绑定的机器人')}
             </p>
           </div>
           <Switch checked={loginEnabled} onCheckedChange={setLoginEnabled} />

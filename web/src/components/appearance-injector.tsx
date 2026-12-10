@@ -100,26 +100,33 @@ export function AppearanceInjector() {
     else document.documentElement.removeAttribute('data-bg')
 
     if (bg) {
-      const opacity = typeof ap.background_opacity === 'number' ? ap.background_opacity : 1
+      const opacity =
+        typeof ap.background_opacity === 'number' ? ap.background_opacity : 1
       const fixed = ap.background_fixed !== false
+      const blur = typeof ap.background_blur === 'number' ? ap.background_blur : 0
+      // 单独一层固定定位的图，铺在所有内容下面；内容层不加 z-index，
+      // 避免被 bg-background 之类的不透明底色盖住。
       rules.push(`
-        html body {
-          background-image: url("${bg.replace(/"/g, '\\"')}") !important;
-          background-size: cover !important;
-          background-position: center !important;
-          background-repeat: no-repeat !important;
-          background-attachment: ${fixed ? 'fixed' : 'scroll'} !important;
+        html, html body {
           background-color: transparent !important;
+          background-image: none !important;
         }
-        html body::before {
-          content: '';
+        #custom-bg-layer {
           position: fixed;
           inset: 0;
           z-index: 0;
-          background: rgba(255,255,255,${Math.max(0, 1 - opacity)});
+          background-image: url("${bg.replace(/"/g, '\\"')}");
+          background-size: cover;
+          background-position: center;
+          background-repeat: no-repeat;
+          background-attachment: ${fixed ? 'fixed' : 'scroll'};
+          opacity: ${opacity};
+          filter: ${blur > 0 ? `blur(${blur}px)` : 'none'};
           pointer-events: none;
         }
-        html body > * {
+        /* 让内容层浮在背景层之上，但不改它们的层叠顺序 */
+        html body > #root,
+        html body > #app {
           position: relative;
           z-index: 1;
         }
@@ -135,6 +142,17 @@ export function AppearanceInjector() {
     }
 
     style.textContent = rules.join('\n')
+
+    // 单独的背景层，挂在 body 第一位，内容层用 z-index 1 压上去
+    let layer = document.getElementById('custom-bg-layer')
+    if (bg && !layer) {
+      layer = document.createElement('div')
+      layer.id = 'custom-bg-layer'
+      layer.setAttribute('aria-hidden', 'true')
+      document.body.insertBefore(layer, document.body.firstChild)
+    } else if (!bg && layer) {
+      layer.remove()
+    }
   }, [
     ap?.background_image,
     ap?.background_opacity,

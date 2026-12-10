@@ -1,10 +1,7 @@
 package controller
 
 import (
-	"fmt"
 	"net/http"
-	"sync"
-	"time"
 
 	"strings"
 	"unicode/utf8"
@@ -15,29 +12,6 @@ import (
 	"github.com/QuantumNous/new-api/setting/system_setting"
 	"github.com/gin-gonic/gin"
 )
-
-// 简易限流器：key -> 上次发送时间
-var usernameNotifyLimiter = &simpleRateLimiter{
-	last: make(map[string]time.Time),
-	ttl:  24 * time.Hour,
-}
-
-type simpleRateLimiter struct {
-	mu   sync.Mutex
-	last map[string]time.Time
-	ttl  time.Duration
-}
-
-func (r *simpleRateLimiter) Allow(key string) bool {
-	r.mu.Lock()
-	defer r.mu.Unlock()
-	now := time.Now()
-	if t, ok := r.last[key]; ok && now.Sub(t) < r.ttl {
-		return false
-	}
-	r.last[key] = now
-	return true
-}
 
 // validateUsername 校验用户名格式
 func validateUsername(name string) string {
@@ -240,27 +214,24 @@ func ReviewUsernameRequest(c *gin.Context) {
 		return
 	}
 
-	// 通知用户（Telegram 机器人）—— 受开关与限流保护
+	// 通知用户（Telegram 机器人）
 	if cfg := system_setting.GetUsernameSettings(); cfg.NotifyOnReview {
-		// 限流：同一用户 24 小时内最多 1 条
-		if usernameNotifyLimiter.Allow(fmt.Sprintf("user:%d", row.UserId)) {
-			go func() {
-				link, err := model.GetTelegramBotLinkByUserId(row.UserId)
-				if err != nil || link == nil {
-					return
+		go func() {
+			link, err := model.GetTelegramBotLinkByUserId(row.UserId)
+			if err != nil || link == nil {
+				return
+			}
+			var text string
+			if row.Status == model.UsernameRequestApproved {
+				text = "<b>用户名修改申请已通过</b>\n新用户名：<code>" + row.NewUsername + "</code>\n如非本人操作，请立即联系管理员。"
+			} else {
+				text = "<b>用户名修改申请被拒绝</b>\n申请名称：<code>" + row.NewUsername + "</code>"
+				if row.ReviewNote != "" {
+					text += "\n拒绝理由：" + row.ReviewNote
 				}
-				var text string
-				if row.Status == model.UsernameRequestApproved {
-					text = "<b>用户名修改申请已通过</b>\n新用户名：<code>" + row.NewUsername + "</code>\n如非本人操作，请立即联系管理员。"
-				} else {
-					text = "<b>用户名修改申请被拒绝</b>\n申请名称：<code>" + row.NewUsername + "</code>"
-					if row.ReviewNote != "" {
-						text += "\n拒绝理由：" + row.ReviewNote
-					}
-				}
-				_ = telegrambot.Get().SendToChat(link.TelegramId, text)
-			}()
-		}
+			}
+			_ = telegrambot.Get().SendToChat(link.TelegramId, text)
+		}()
 	}
 
 	common.ApiSuccessT(c, "已处理", nil)

@@ -76,13 +76,13 @@ export function AppearanceSection({ defaults }: { defaults: AppearanceValues }) 
   }
 
   return (
-    <SettingsSection title={t('外观自定义')}>
+    <SettingsSection title={t('外观')}>
       <div className='space-y-6'>
         <div className='flex items-start justify-between gap-4 rounded-lg border p-3'>
           <div className='space-y-1'>
             <Label className='text-sm font-medium'>{t('液态玻璃主题')}</Label>
             <p className='text-muted-foreground text-xs'>
-              {t('启用后界面改为半透明玻璃风格（iOS 蓝）。默认关闭，保持原生外观')}
+              {t('半透明玻璃风格')}
             </p>
           </div>
           <Switch checked={glassTheme} onCheckedChange={setGlassTheme} />
@@ -94,7 +94,7 @@ export function AppearanceSection({ defaults }: { defaults: AppearanceValues }) 
               <Label className='text-sm'>{t('主色调')}</Label>
               <div className='flex flex-wrap items-center gap-2'>
                 {[
-                  { name: t('iOS 蓝'), color: '#007AFF' },
+                  { name: t('蓝'), color: '#007AFF' },
                   { name: t('粉'), color: '#FF6B9D' },
                   { name: t('紫'), color: '#A855F7' },
                   { name: t('青'), color: '#06B6D4' },
@@ -153,7 +153,7 @@ export function AppearanceSection({ defaults }: { defaults: AppearanceValues }) 
             <Input
               value={bg}
               onChange={(e) => setBg(e.target.value)}
-              placeholder={t('留空 = 不设置，如 https://…/bg.jpg')}
+              placeholder={t('留空不设置，如 https://…/bg.jpg')}
               className='h-9'
             />
           </div>
@@ -192,7 +192,7 @@ export function AppearanceSection({ defaults }: { defaults: AppearanceValues }) 
             <Input
               value={fontUrl}
               onChange={(e) => setFontUrl(e.target.value)}
-              placeholder={t('支持 woff2 / woff / ttf / otf，留空 = 使用默认字体')}
+              placeholder={t('woff2 / woff / ttf / otf，留空用默认')}
               className='h-9'
             />
           </div>
@@ -202,12 +202,9 @@ export function AppearanceSection({ defaults }: { defaults: AppearanceValues }) 
             <Input
               value={fontName}
               onChange={(e) => setFontName(e.target.value)}
-              placeholder={t('随便起个名字即可，留空自动使用默认名')}
+              placeholder={t('留空自动生成')}
               className='h-9 max-w-xs'
             />
-            <p className='text-muted-foreground text-xs'>
-              {t('这个名称只是给字体起个标识，不会显示在页面上')}
-            </p>
           </div>
         </div>
 

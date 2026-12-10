@@ -794,7 +794,7 @@ func PurchaseSubscriptionWithBalance(userId int, planId int) error {
 			return common.NewMessage("Subscription plan is not enabled")
 		}
 		if plan.AllowPurchase != nil && !*plan.AllowPurchase {
-			return common.NewMessage("This plan cannot be purchased directly, please contact the administrator")
+			return common.NewMessage("该套餐禁止购买，请联系管理员开通")
 		}
 		if plan.PriceAmount < 0 {
 			return common.NewMessage("Price cannot be negative")

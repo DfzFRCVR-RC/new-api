@@ -43,7 +43,7 @@ func SubscriptionRequestEpay(c *gin.Context) {
 		return
 	}
 	if plan.AllowPurchase != nil && !*plan.AllowPurchase {
-		common.ApiErrorT(c, "该套餐不开放直接购买，请联系管理员开通")
+		common.ApiErrorT(c, "该套餐禁止购买，请联系管理员开通")
 		return
 	}
 	if plan.PriceAmount < 0.01 {

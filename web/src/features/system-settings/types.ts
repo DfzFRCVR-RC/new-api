@@ -228,6 +228,10 @@ export type AuthSettings = {
   WeChatServerAddress: string
   WeChatServerToken: string
   WeChatAccountQRCodeImageURL: string
+  'telegram_bot.enabled': boolean
+  'telegram_bot.token': string
+  'telegram_bot.public': boolean
+  'telegram_bot.login_enabled': boolean
   TurnstileCheckEnabled: boolean
   TurnstileSiteKey: string
   TurnstileSecretKey: string

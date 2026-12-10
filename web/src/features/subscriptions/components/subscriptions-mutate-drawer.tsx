@@ -538,20 +538,15 @@ export function SubscriptionsMutateDrawer({
                   name='allow_purchase'
                   render={({ field }) => (
                     <FormItem className={sideDrawerSwitchItemClassName()}>
-                      <div className='min-w-0'>
-                        <FormLabel className='!mt-0'>
-                          {t('Allow Direct Purchase')}
-                        </FormLabel>
-                        <p className='text-muted-foreground mt-0.5 text-xs'>
-                          {t(
-                            '关闭后套餐仍然展示，但用户无法下单，只能由管理员手动发放'
-                          )}
-                        </p>
-                      </div>
+                      <FormLabel className='!mt-0'>
+                        {t('禁止购买')}
+                      </FormLabel>
                       <FormControl>
                         <Switch
-                          checked={field.value}
-                          onCheckedChange={field.onChange}
+                          checked={!field.value}
+                          onCheckedChange={(checked) =>
+                            field.onChange(!checked)
+                          }
                         />
                       </FormControl>
                     </FormItem>

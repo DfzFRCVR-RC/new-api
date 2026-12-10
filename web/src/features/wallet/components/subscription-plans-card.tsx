@@ -603,11 +603,11 @@ export function SubscriptionPlansCard({
                       <Tooltip>
                         <TooltipTrigger render={<div />}>
                           <Button variant='outline' className='w-full' disabled>
-                            {t('Not Open for Purchase')}
+                            {t('禁止购买')}
                           </Button>
                         </TooltipTrigger>
                         <TooltipContent>
-                          {t('该套餐不开放直接购买，请联系管理员开通')}
+                          {t('该套餐禁止购买，请联系管理员开通')}
                         </TooltipContent>
                       </Tooltip>
                     ) : reached ? (

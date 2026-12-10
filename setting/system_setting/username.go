@@ -10,7 +10,7 @@ type UsernameSettings struct {
 	AllowAdminDirect bool `json:"allow_admin_direct"`
 	// AllowUserWithdraw 是否允许用户撤回待审批的申请
 	AllowUserWithdraw bool `json:"allow_user_withdraw"`
-	// NotifyOnReview 审批结果是否发邮件通知用户（默认关闭，避免被刷）
+	// NotifyOnReview 审批结果是否通过 Telegram 机器人通知用户
 	NotifyOnReview bool `json:"notify_on_review"`
 	// MinLength 用户名最小长度
 	MinLength int `json:"min_length"`

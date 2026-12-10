@@ -85,7 +85,11 @@ export function ProfileSettingsCard({
       <CollapsibleSection title={t('显示名')} description={t('可修改的展示名称')}>
         <ProfileInfoCard profile={profile} onUpdated={onProfileUpdate} />
       </CollapsibleSection>
-      <CollapsibleSection title={t('用户名')} description={t('登录用名称，需提交申请')}>
+      <CollapsibleSection
+        title={t('用户名')}
+        description={t('在这里申请改名，提交后等管理员审批')}
+        defaultOpen
+      >
         <UsernameApplyCard username={profile?.username} />
       </CollapsibleSection>
       <CollapsibleSection

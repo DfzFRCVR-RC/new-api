@@ -22,6 +22,7 @@ import { BasicAuthSection } from './basic-auth-section'
 import { BotProtectionSection } from './bot-protection-section'
 import { CustomOAuthSection } from './custom-oauth/custom-oauth-section'
 import { OAuthSection } from './oauth-section'
+import { TelegramBotSection } from '../maintenance/telegram-bot-section'
 import { PasskeySection } from './passkey-section'
 
 const AUTH_SECTIONS = [
@@ -75,6 +76,20 @@ const AUTH_SECTIONS = [
           WeChatServerAddress: settings.WeChatServerAddress,
           WeChatServerToken: settings.WeChatServerToken,
           WeChatAccountQRCodeImageURL: settings.WeChatAccountQRCodeImageURL,
+        }}
+      />
+    ),
+  },
+  {
+    id: 'telegram-bot',
+    titleKey: 'Telegram 机器人',
+    build: (settings: AuthSettings) => (
+      <TelegramBotSection
+        defaults={{
+          enabled: settings['telegram_bot.enabled'] ?? false,
+          token: settings['telegram_bot.token'] ?? '',
+          public: settings['telegram_bot.public'] ?? false,
+          login_enabled: settings['telegram_bot.login_enabled'] ?? false,
         }}
       />
     ),
