@@ -61,7 +61,7 @@ func GetSubscription(c *gin.Context) {
 	quota := remainQuota + usedQuota
 	amount := quotaDisplayAmount(quota)
 	if token != nil && token.UnlimitedQuota {
-		amount = common.UnlimitedQuotaAmount
+		amount = 100000000
 	}
 	subscription := OpenAISubscriptionResponse{
 		Object:             "billing_subscription",

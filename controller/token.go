@@ -214,11 +214,11 @@ func GetTokenStatus(c *gin.Context) {
 	}
 	totalAvailable := token.RemainQuota
 	if token.UnlimitedQuota {
-		totalAvailable = common.UnlimitedQuotaAmount
+		totalAvailable = -1
 	}
 	c.JSON(http.StatusOK, gin.H{
 		"object":          "credit_summary",
-		"total_granted":   totalAvailable,
+		"total_granted":   token.RemainQuota,
 		"total_used":      0, // not supported currently
 		"total_available": totalAvailable,
 		"expires_at":      expiredAt * 1000,
@@ -259,7 +259,7 @@ func GetTokenUsage(c *gin.Context) {
 
 	totalAvailable := token.RemainQuota
 	if token.UnlimitedQuota {
-		totalAvailable = common.UnlimitedQuotaAmount
+		totalAvailable = -1
 	}
 	data := gin.H{
 		"object":               "token_usage",
