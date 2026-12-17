@@ -251,9 +251,9 @@ func TestPreConsumePolicyDatabaseMatrix(t *testing.T) {
 			cases := []struct {
 				name                  string
 				threshold, multiplier float64
-				wallet, token         int
+				wallet, token         float64
 				force, unlimited      bool
-				wantHeld              int
+				wantHeld              float64
 			}{
 				{"above threshold", 10, 1, 5500000, 5500000, false, false, 0},
 				{"custom threshold", 20, 1, 5500000, 5500000, false, false, 1500},

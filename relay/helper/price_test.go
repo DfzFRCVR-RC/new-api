@@ -786,19 +786,19 @@ func TestInputPreConsumeMultiplierLegacyAndRequestPrices(t *testing.T) {
 				info.Billing = reservation
 				operation_setting.GetQuotaSetting().PreConsumeMultiplier = 10
 				require.Nil(t, service.PrepareImageBillingForRequest(ctx, info, 2))
-				assert.Equal(t, 750, reservation.held, "retry must reuse the original fractional multiplier")
+				assert.Equal(t, 750.0, reservation.held, "retry must reuse the original fractional multiplier")
 			}
 		})
 	}
 }
 
 // priceTestReservation observes the reservation requested before image submission.
-type priceTestReservation struct{ held int }
+type priceTestReservation struct{ held float64 }
 
-func (s *priceTestReservation) Settle(int) error         { return nil }
+func (s *priceTestReservation) Settle(float64) error     { return nil }
 func (s *priceTestReservation) Refund(*gin.Context)      {}
 func (s *priceTestReservation) NeedsRefund() bool        { return false }
-func (s *priceTestReservation) GetPreConsumedQuota() int { return s.held }
-func (s *priceTestReservation) Reserve(quota int) error  { s.held = max(s.held, quota); return nil }
+func (s *priceTestReservation) GetPreConsumedQuota() float64 { return s.held }
+func (s *priceTestReservation) Reserve(quota float64) error { s.held = max(s.held, quota); return nil }
 
-func (s *priceTestReservation) ReserveBeforeSubmit(quota int) error { return s.Reserve(quota) }
+func (s *priceTestReservation) ReserveBeforeSubmit(quota float64) error { return s.Reserve(quota) }

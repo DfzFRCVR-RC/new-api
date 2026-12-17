@@ -145,7 +145,7 @@ func taskAdjustTokenQuota(ctx context.Context, task *model.Task, delta float64) 
 		err = model.IncreaseTokenQuota(task.PrivateData.TokenId, tokenKey, -delta)
 	}
 	if err != nil {
-		logger.LogWarn(ctx, common.LogText("failed to adjust token quota (delta=%d, task=%s): %s", delta, task.TaskID, err.Error()))
+		logger.LogWarn(ctx, common.LogText("failed to adjust token quota (delta=%g, task=%s): %s", delta, task.TaskID, err.Error()))
 	}
 }
 

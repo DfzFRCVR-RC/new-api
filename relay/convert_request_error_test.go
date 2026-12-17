@@ -28,22 +28,22 @@ import (
 )
 
 type imageReservation struct {
-	held, limit int
+	held, limit float64
 }
 
-func (s *imageReservation) Reserve(quota int) error {
+func (s *imageReservation) Reserve(quota float64) error {
 	if quota > s.limit {
 		return errors.New("insufficient image quota")
 	}
 	s.held = max(s.held, quota)
 	return nil
 }
-func (s *imageReservation) GetPreConsumedQuota() int { return s.held }
-func (*imageReservation) Settle(int) error           { return nil }
+func (s *imageReservation) GetPreConsumedQuota() float64 { return s.held }
+func (*imageReservation) Settle(float64) error       { return nil }
 func (*imageReservation) Refund(*gin.Context)        {}
 func (*imageReservation) NeedsRefund() bool          { return false }
 
-func (s *imageReservation) ReserveBeforeSubmit(quota int) error { return s.Reserve(quota) }
+func (s *imageReservation) ReserveBeforeSubmit(quota float64) error { return s.Reserve(quota) }
 
 func TestImageRequestReservesFinalQuantityBeforeUpstream(t *testing.T) {
 	service.InitHttpClient()

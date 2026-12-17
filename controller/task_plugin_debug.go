@@ -97,7 +97,7 @@ func (d taskPluginSubmitDiagnostics) attemptSucceeded(attempt int, result *relay
 	}
 	logger.LogDebug(
 		d.context,
-		"task_plugin subsystem=submit event=attempt_succeeded generation=%d plugin=%q attempt=%d platform=%q quota=%d task_data_bytes=%d client_response=%t immediate=%t",
+		"task_plugin subsystem=submit event=attempt_succeeded generation=%d plugin=%q attempt=%d platform=%q quota=%g task_data_bytes=%d client_response=%t immediate=%t",
 		d.generation,
 		d.pluginKey,
 		attempt,
@@ -160,7 +160,7 @@ func (d taskPluginSubmitDiagnostics) reserve(event string, quota float64) {
 	}
 	logger.LogDebug(
 		d.context,
-		"task_plugin subsystem=submit event=%s generation=%d plugin=%q quota=%d",
+		"task_plugin subsystem=submit event=%s generation=%d plugin=%q quota=%g",
 		event,
 		d.generation,
 		d.pluginKey,
@@ -174,7 +174,7 @@ func (d taskPluginSubmitDiagnostics) insertStart(task *model.Task) {
 	}
 	logger.LogDebug(
 		d.context,
-		"task_plugin subsystem=submit event=insert_start generation=%d plugin=%q public_task_id=%q platform=%q channel_id=%d quota=%d",
+		"task_plugin subsystem=submit event=insert_start generation=%d plugin=%q public_task_id=%q platform=%q channel_id=%d quota=%g",
 		d.generation,
 		d.pluginKey,
 		task.TaskID,
@@ -204,7 +204,7 @@ func (d taskPluginSubmitDiagnostics) settleStart(task *model.Task, quota float64
 	}
 	logger.LogDebug(
 		d.context,
-		"task_plugin subsystem=submit event=settle_start generation=%d plugin=%q public_task_id=%q quota=%d durable=true",
+		"task_plugin subsystem=submit event=settle_start generation=%d plugin=%q public_task_id=%q quota=%g durable=true",
 		d.generation,
 		d.pluginKey,
 		task.TaskID,
@@ -218,7 +218,7 @@ func (d taskPluginSubmitDiagnostics) complete(task *model.Task, quota float64) {
 	}
 	logger.LogDebug(
 		d.context,
-		"task_plugin subsystem=submit event=complete generation=%d plugin=%q public_task_id=%q quota=%d durable=true",
+		"task_plugin subsystem=submit event=complete generation=%d plugin=%q public_task_id=%q quota=%g durable=true",
 		d.generation,
 		d.pluginKey,
 		task.TaskID,

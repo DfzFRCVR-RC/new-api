@@ -38,7 +38,7 @@ type taskSubmissionTestBilling struct {
 	refunds    int
 }
 
-func (b *taskSubmissionTestBilling) Settle(int) error {
+func (b *taskSubmissionTestBilling) Settle(float64) error {
 	*b.events = append(*b.events, "settle")
 	if b.onSettle != nil {
 		b.onSettle()
@@ -52,13 +52,13 @@ func (b *taskSubmissionTestBilling) Refund(*gin.Context) {
 }
 
 func (b *taskSubmissionTestBilling) NeedsRefund() bool        { return b.refunds == 0 }
-func (b *taskSubmissionTestBilling) GetPreConsumedQuota() int { return 0 }
-func (b *taskSubmissionTestBilling) Reserve(int) error {
+func (b *taskSubmissionTestBilling) GetPreConsumedQuota() float64 { return 0 }
+func (b *taskSubmissionTestBilling) Reserve(float64) error {
 	*b.events = append(*b.events, "reserve")
 	return b.reserveErr
 }
 
-func (b *taskSubmissionTestBilling) ReserveBeforeSubmit(quota int) error { return b.Reserve(quota) }
+func (b *taskSubmissionTestBilling) ReserveBeforeSubmit(quota float64) error { return b.Reserve(quota) }
 
 func TestPresentTaskSubmissionUsesNativePresenterAfterPersistence(t *testing.T) {
 	plugin, err := pluginruntime.CompilePlugin(`
@@ -592,7 +592,7 @@ export function buildQueryRequest(){throw new Error("completed submissions must 
 				_, _ = w.Write(encoded)
 			}))
 			defer server.Close()
-			initial := int(20 * common.QuotaPerUnit)
+			initial := 20 * common.QuotaPerUnit
 			user := model.User{Username: fmt.Sprintf("task_user_%d", index), AffCode: fmt.Sprintf("task_aff_%d", index), Quota: initial}
 			require.NoError(t, db.Create(&user).Error)
 			ch := model.Channel{Name: "test provider", Type: constant.ChannelTypeTaskPlugin}

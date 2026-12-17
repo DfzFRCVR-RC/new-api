@@ -139,7 +139,7 @@ func (*CreemAdaptor) RequestPay(c *gin.Context, req *CreemPayRequest) {
 		return
 	}
 
-	logger.LogInfo(c.Request.Context(), common.LogText("Creem top-up order created user_id=%d trade_no=%s product_id=%s product_name=%q quota=%d money=%.2f", id, referenceId, selectedProduct.ProductId, selectedProduct.Name, selectedProduct.Quota, selectedProduct.Price))
+	logger.LogInfo(c.Request.Context(), common.LogText("Creem top-up order created user_id=%d trade_no=%s product_id=%s product_name=%q quota=%g money=%.2f", id, referenceId, selectedProduct.ProductId, selectedProduct.Name, selectedProduct.Quota, selectedProduct.Price))
 
 	c.JSON(http.StatusOK, gin.H{
 		"message": "success",
@@ -406,7 +406,7 @@ func genCreemLink(ctx context.Context, referenceId string, product *CreemProduct
 			"username":     username,
 			"reference_id": referenceId,
 			"product_name": product.Name,
-			"quota":        fmt.Sprintf("%d", product.Quota),
+			"quota":        fmt.Sprintf("%g", product.Quota),
 		},
 	}
 

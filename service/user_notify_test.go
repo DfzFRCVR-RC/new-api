@@ -40,15 +40,15 @@ func TestQuotaReminderFiresOncePerDrop(t *testing.T) {
 		name        string
 		siteEnabled bool
 		setting     dto.UserSetting
-		start       int64
-		changes     []int64
+		start       float64
+		changes     []float64
 		want        []bool
 	}{
 		{
 			name:        "never chosen: one reminder per drop, again after a top-up",
 			siteEnabled: true,
 			start:       1500,
-			changes:     []int64{-400, -200, -300, +1500, -1200},
+			changes:     []float64{-400, -200, -300, +1500, -1200},
 			want:        []bool{false, true, false, true},
 		},
 		{
@@ -56,14 +56,14 @@ func TestQuotaReminderFiresOncePerDrop(t *testing.T) {
 			siteEnabled: true,
 			setting:     dto.UserSetting{QuotaWarningEnabled: &on, QuotaWarningThreshold: 5000},
 			start:       6000,
-			changes:     []int64{-500, -600, -2000},
+			changes:     []float64{-500, -600, -2000},
 			want:        []bool{false, true, false},
 		},
 		{
 			name:        "a charge that lands exactly on the threshold does not remind",
 			siteEnabled: true,
 			start:       1200,
-			changes:     []int64{-200, -1},
+			changes:     []float64{-200, -1},
 			want:        []bool{false, true},
 		},
 		{
@@ -71,14 +71,14 @@ func TestQuotaReminderFiresOncePerDrop(t *testing.T) {
 			siteEnabled: true,
 			setting:     dto.UserSetting{QuotaWarningEnabled: &off},
 			start:       1500,
-			changes:     []int64{-600},
+			changes:     []float64{-600},
 			want:        []bool{false},
 		},
 		{
 			name:    "site switched off",
 			setting: dto.UserSetting{QuotaWarningEnabled: &on},
 			start:   1500,
-			changes: []int64{-600},
+			changes: []float64{-600},
 			want:    []bool{false},
 		},
 	} {

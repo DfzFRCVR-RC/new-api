@@ -76,13 +76,13 @@ func TestSmokeTestTaskExprValidatesDeclaredUsageVectors(t *testing.T) {
 		{
 			name:          "negative token boundary",
 			schema:        map[string]jsplugin.UsageFieldSchema{"tokens": {Type: "number", Unit: "token"}},
-			expression:    fmt.Sprintf(`u("tokens") == %d ? -1 : 0`, common.MaxQuota),
+			expression:    fmt.Sprintf(`u("tokens") == %g ? -1 : 0`, common.MaxQuota),
 			expectedError: "result must be finite and non-negative",
 		},
 		{
 			name:          "negative credit boundary",
 			schema:        map[string]jsplugin.UsageFieldSchema{"units": {Type: "number", Unit: "credit"}},
-			expression:    fmt.Sprintf(`u("units") == %d ? -1 : 0`, common.MaxQuota),
+			expression:    fmt.Sprintf(`u("units") == %g ? -1 : 0`, common.MaxQuota),
 			expectedError: "result must be finite and non-negative",
 		},
 		{

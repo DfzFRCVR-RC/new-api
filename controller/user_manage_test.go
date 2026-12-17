@@ -241,7 +241,7 @@ func createQuotaTestOperator(t *testing.T, db *gorm.DB, role int) model.User {
 func TestManageUserQuotaRecordsTopupAndAudit(t *testing.T) {
 	for _, tc := range []struct {
 		name, mode, action, content string
-		value, wantQuota            int
+		value, wantQuota            float64
 	}{
 		{"add", "add", "user.quota_add", "Increased user quota by 500", 500, 1500},
 		{"subtract", "subtract", "user.quota_subtract", "Decreased user quota by 500", 500, 500},
@@ -257,7 +257,7 @@ func TestManageUserQuotaRecordsTopupAndAudit(t *testing.T) {
 			require.NoError(t, db.Create(&user).Error)
 			createQuotaTestOperator(t, db, common.RoleRootUser)
 
-			recorder := performManageUserRequest(t, fmt.Sprintf(`{"id":%d,"action":"add_quota","mode":%q,"value":%d}`, user.Id, tc.mode, tc.value))
+			recorder := performManageUserRequest(t, fmt.Sprintf(`{"id":%d,"action":"add_quota","mode":%q,"value":%g}`, user.Id, tc.mode, tc.value))
 			assert.Equal(t, http.StatusOK, recorder.Code)
 			require.Contains(t, recorder.Body.String(), `"success":true`)
 			require.NoError(t, db.First(&user, user.Id).Error)
@@ -318,7 +318,7 @@ func TestManageUserQuotaRecordsTopupAndAudit(t *testing.T) {
 func TestManageUserQuotaFailuresDoNotRecordTopup(t *testing.T) {
 	for _, tc := range []struct {
 		name, mode string
-		value      int
+		value      float64
 		failUpdate bool
 	}{
 		{"zero_add", "add", 0, false},
@@ -340,7 +340,7 @@ func TestManageUserQuotaFailuresDoNotRecordTopup(t *testing.T) {
 					}
 				}))
 			}
-			recorder := performManageUserRequest(t, fmt.Sprintf(`{"id":%d,"action":"add_quota","mode":%q,"value":%d}`, user.Id, tc.mode, tc.value))
+			recorder := performManageUserRequest(t, fmt.Sprintf(`{"id":%d,"action":"add_quota","mode":%q,"value":%g}`, user.Id, tc.mode, tc.value))
 			assert.Contains(t, recorder.Body.String(), `"success":false`)
 			require.NoError(t, db.First(&user, user.Id).Error)
 			assert.Equal(t, 1000, user.Quota)
@@ -363,7 +363,7 @@ func TestManageUserQuotaFailuresDoNotRecordTopup(t *testing.T) {
 				reason = "database_error"
 			}
 			assert.Contains(t, string(params), `"failure_reason":"`+reason+`"`)
-			assert.Contains(t, string(params), fmt.Sprintf(`"requested_quota":%d`, tc.value))
+			assert.Contains(t, string(params), fmt.Sprintf(`"requested_quota":%g`, tc.value))
 		})
 	}
 }
@@ -401,7 +401,8 @@ func TestManageUserQuotaLogFailureKeepsSuccessfulAdjustment(t *testing.T) {
 func TestManageUserQuotaTargetsAndWalletBounds(t *testing.T) {
 	for _, tc := range []struct {
 		name, mode, reason                                string
-		before, value, targetID, targetRole, operatorRole int
+		before, value                            float64
+		targetID, targetRole, operatorRole        int
 		deleted, failRead                                 bool
 	}{
 		{name: "zero_id", mode: "add", value: 1, reason: "invalid_parameters"},
@@ -434,7 +435,7 @@ func TestManageUserQuotaTargetsAndWalletBounds(t *testing.T) {
 			}
 			recorder := httptest.NewRecorder()
 			c, _ := gin.CreateTestContext(recorder)
-			c.Request = httptest.NewRequest(http.MethodPost, "/api/user/manage", strings.NewReader(fmt.Sprintf(`{"id":%d,"action":"add_quota","mode":%q,"value":%d}`, tc.targetID, tc.mode, tc.value)))
+			c.Request = httptest.NewRequest(http.MethodPost, "/api/user/manage", strings.NewReader(fmt.Sprintf(`{"id":%d,"action":"add_quota","mode":%q,"value":%g}`, tc.targetID, tc.mode, tc.value)))
 			role := tc.operatorRole
 			if role == 0 {
 				role = common.RoleRootUser
@@ -537,11 +538,11 @@ func TestManageUserQuotaConcurrentSnapshots(t *testing.T) {
 	type result struct {
 		adjustment *model.UserQuotaAdjustment
 		err        error
-		value      int
+		value      float64
 	}
 	results := make(chan result, 2)
-	for _, value := range []int{10, 20} {
-		go func(value int) {
+	for _, value := range []float64{10, 20} {
+		go func(value float64) {
 			adjustment, err := model.AdjustUserQuota(user.Id, common.RoleRootUser, "add", value)
 			results <- result{adjustment, err, value}
 		}(value)
@@ -564,7 +565,7 @@ func TestManageUserQuotaConcurrentSnapshots(t *testing.T) {
 	require.NoError(t, db.Callback().Query().Remove("test:concurrent_quota_start"))
 	require.NotEmpty(t, committed)
 	sort.Slice(committed, func(i, j int) bool { return committed[i].Before < committed[j].Before })
-	balance := 1000
+	balance := 1000.0
 	for _, adjustment := range committed {
 		assert.Equal(t, balance, adjustment.Before)
 		balance = adjustment.After
@@ -576,7 +577,7 @@ func TestManageUserQuotaConcurrentSnapshots(t *testing.T) {
 func TestManageUserQuotaCacheUsesCommittedIntegerDifference(t *testing.T) {
 	for _, tc := range []struct {
 		name, mode                               string
-		before, cached, value, after, wantCached int
+		before, cached, value, after, wantCached float64
 		failUpdate, failCache, missingCache      bool
 	}{
 		{name: "add_preserves_reservations", mode: "add", before: 1000, cached: 900, value: 500, after: 1500, wantCached: 1400},
@@ -611,7 +612,7 @@ func TestManageUserQuotaCacheUsesCommittedIntegerDifference(t *testing.T) {
 				}
 			}
 			require.NotEmpty(t, quotaKey)
-			server.HSet(quotaKey, "Quota", strconv.Itoa(tc.cached))
+			server.HSet(quotaKey, "Quota", strconv.FormatFloat(tc.cached, 'f', -1, 64))
 			if tc.missingCache {
 				server.Del(quotaKey)
 			}
@@ -625,7 +626,7 @@ func TestManageUserQuotaCacheUsesCommittedIntegerDifference(t *testing.T) {
 					}
 				}))
 			}
-			recorder := performManageUserRequest(t, fmt.Sprintf(`{"id":%d,"action":"add_quota","mode":%q,"value":%d}`, user.Id, tc.mode, tc.value))
+			recorder := performManageUserRequest(t, fmt.Sprintf(`{"id":%d,"action":"add_quota","mode":%q,"value":%g}`, user.Id, tc.mode, tc.value))
 			assert.Contains(t, recorder.Body.String(), fmt.Sprintf(`"success":%t`, !tc.failUpdate))
 			require.NoError(t, db.First(&user, user.Id).Error)
 			assert.Equal(t, tc.after, user.Quota)
@@ -634,10 +635,10 @@ func TestManageUserQuotaCacheUsesCommittedIntegerDifference(t *testing.T) {
 				if server.Exists(quotaKey) {
 					assert.Equal(t, strconv.Itoa(user.Id), server.HGet(quotaKey, "Id"))
 					assert.NotEmpty(t, server.HGet(quotaKey, "CacheSchema"))
-					assert.Equal(t, strconv.Itoa(tc.after), server.HGet(quotaKey, "Quota"))
+					assert.Equal(t, strconv.FormatFloat(tc.after, 'f', -1, 64), server.HGet(quotaKey, "Quota"))
 				}
 			} else if !tc.failCache {
-				assert.Equal(t, strconv.Itoa(tc.wantCached), server.HGet(quotaKey, "Quota"))
+				assert.Equal(t, strconv.FormatFloat(tc.wantCached, 'f', -1, 64), server.HGet(quotaKey, "Quota"))
 			}
 		})
 	}

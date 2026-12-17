@@ -14,7 +14,7 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-func setupBillingDisplayContext(t *testing.T, quota int, usedQuota int) (*gin.Context, *httptest.ResponseRecorder) {
+func setupBillingDisplayContext(t *testing.T, quota float64, usedQuota float64) (*gin.Context, *httptest.ResponseRecorder) {
 	t.Helper()
 	modelManagementDB(t, "sqlite", "")
 	require.NoError(t, model.DB.AutoMigrate(&model.Token{}, &model.Log{}))

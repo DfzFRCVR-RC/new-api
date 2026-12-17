@@ -1080,7 +1080,7 @@ func UpdateChannelUsedQuota(id int, quota float64) {
 func updateChannelUsedQuota(id int, quota float64) {
 	err := DB.Model(&Channel{}).Where("id = ?", id).Update("used_quota", gorm.Expr("used_quota + ?", quota)).Error
 	if err != nil {
-		common.SysLog(common.LogText("failed to update channel used quota: channel_id=%d, delta_quota=%d, error=%v", id, quota, err))
+		common.SysLog(common.LogText("failed to update channel used quota: channel_id=%d, delta_quota=%g, error=%v", id, quota, err))
 	}
 }
 

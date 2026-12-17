@@ -1419,7 +1419,7 @@ func PreConsumeUserSubscription(requestId string, userId int, modelName string, 
 			returnValue.AmountUsedAfter = sub.AmountUsed
 			return nil
 		}
-		return fmt.Errorf("subscription quota insufficient, need=%d", amount)
+		return fmt.Errorf("subscription quota insufficient, need=%g", amount)
 	})
 	if err != nil {
 		return nil, err

@@ -185,7 +185,7 @@ type relayOutcome struct {
 	status int
 	header http.Header
 	body   string
-	quota  int
+	quota  float64
 	log    model.Log
 }
 

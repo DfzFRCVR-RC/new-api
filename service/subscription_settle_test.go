@@ -30,10 +30,10 @@ func setupSubscriptionSettleTables(t *testing.T) {
 	})
 }
 
-func seedSubscriptionPlanAndInstance(t *testing.T, userID int, total int64, used int64, allowWalletOverflow bool, endOffset time.Duration) *model.UserSubscription {
+func seedSubscriptionPlanAndInstance(t *testing.T, userID int, total float64, used float64, allowWalletOverflow bool, endOffset time.Duration) *model.UserSubscription {
 	t.Helper()
 	plan := &model.SubscriptionPlan{
-		Title:               fmt.Sprintf("Plan-%d", total),
+		Title:               fmt.Sprintf("Plan-%g", total),
 		DurationUnit:        model.SubscriptionDurationDay,
 		DurationValue:       1,
 		TotalAmount:         total,
@@ -77,7 +77,7 @@ func TestSettleUserSubscriptionDelta(t *testing.T) {
 
 		steps := []struct {
 			name        string
-			delta       int64
+			delta       float64
 			wantApplied int64
 			wantUsed    int64
 		}{
@@ -126,12 +126,12 @@ func TestBillingSessionSubscriptionSettleOverrunSwitchesPlanAndRejects(t *testin
 		userID            = 902
 		tokenID           = 902
 		tokenInitialQuota = 40_000_000
-		planTotal         = int64(15_000_000)
+		planTotal         = 15_000_000.0
 		preConsume        = 5_000
 		actualQuota       = 2_250_375
-		fullDelta         = int64(actualQuota - preConsume)
+		fullDelta         = actualQuota - preConsume
 		requestsPerPlan   = 7
-		lastAppliedDelta  = planTotal - int64(requestsPerPlan-1)*int64(actualQuota) - int64(preConsume)
+		lastAppliedDelta  = planTotal - (requestsPerPlan-1)*actualQuota - preConsume
 	)
 
 	seedUser(t, userID, 0)

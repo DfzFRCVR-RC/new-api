@@ -120,7 +120,7 @@ func (a *taskPollingFetchAdaptor) ParseTaskResult(*model.Task, *http.Response, [
 	return &relaycommon.TaskInfo{Status: model.TaskStatusInProgress}, nil
 }
 
-func (a *taskPollingFetchAdaptor) AdjustBillingOnComplete(_ *model.Task, _ *relaycommon.TaskInfo) int {
+func (a *taskPollingFetchAdaptor) AdjustBillingOnComplete(_ *model.Task, _ *relaycommon.TaskInfo) float64 {
 	return 0
 }
 
@@ -924,7 +924,7 @@ func (a *scriptedPollingAdaptor) ParseTaskResult(*model.Task, *http.Response, []
 	}
 	return &relaycommon.TaskInfo{Status: model.TaskStatusInProgress}, nil
 }
-func (a *scriptedPollingAdaptor) AdjustBillingOnComplete(*model.Task, *relaycommon.TaskInfo) int {
+func (a *scriptedPollingAdaptor) AdjustBillingOnComplete(*model.Task, *relaycommon.TaskInfo) float64 {
 	return 0
 }
 

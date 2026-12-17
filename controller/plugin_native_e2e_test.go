@@ -36,14 +36,14 @@ import (
 
 type nativeRouteBilling struct {
 	events      []string
-	preConsumed int
+	preConsumed float64
 	userID      int
 	settled     bool
 	reserveErr  error
 }
 
 // Settle charges what the reservation did not cover.
-func (b *nativeRouteBilling) Settle(quota int) error {
+func (b *nativeRouteBilling) Settle(quota float64) error {
 	b.events = append(b.events, "settle")
 	if quota > b.preConsumed {
 		if err := model.DecreaseUserQuota(b.userID, quota-b.preConsumed, true); err != nil {
@@ -66,11 +66,11 @@ func (b *nativeRouteBilling) NeedsRefund() bool {
 	return !b.settled && b.preConsumed > 0
 }
 
-func (b *nativeRouteBilling) GetPreConsumedQuota() int {
+func (b *nativeRouteBilling) GetPreConsumedQuota() float64 {
 	return b.preConsumed
 }
 
-func (b *nativeRouteBilling) Reserve(quota int) error {
+func (b *nativeRouteBilling) Reserve(quota float64) error {
 	b.events = append(b.events, "reserve")
 	if b.reserveErr != nil {
 		return b.reserveErr
@@ -84,7 +84,7 @@ func (b *nativeRouteBilling) Reserve(quota int) error {
 
 // ReserveBeforeSubmit holds nothing: this fixture charges in Reserve once the
 // upstream has accepted.
-func (*nativeRouteBilling) ReserveBeforeSubmit(int) error { return nil }
+func (*nativeRouteBilling) ReserveBeforeSubmit(float64) error { return nil }
 
 func TestKlingNativeRouteSubmitPollSettleAndQuery(t *testing.T) {
 	gin.SetMode(gin.TestMode)
@@ -432,7 +432,7 @@ func TestDoubaoRelayedImageStreamSettlement(t *testing.T) {
 // billing session does, so a refund shows in the user's quota.
 type reservingBilling struct{ nativeRouteBilling }
 
-func (b *reservingBilling) ReserveBeforeSubmit(quota int) error { return b.Reserve(quota) }
+func (b *reservingBilling) ReserveBeforeSubmit(quota float64) error { return b.Reserve(quota) }
 
 // A task submission runs the request plugins: ingress on the client body
 // before it is decoded, priced or reserved, egress on the body the task
@@ -526,7 +526,7 @@ export function egress(ctx, req) {
 		require.NoError(t, database.Where("type = ?", logType).Order("id DESC").First(&entry).Error)
 		return entry
 	}
-	quota := func() int {
+	quota := func() float64 {
 		var user model.User
 		require.NoError(t, database.First(&user, 7).Error)
 		return user.Quota

@@ -87,13 +87,13 @@ func truncate(t *testing.T) {
 	})
 }
 
-func seedUser(t *testing.T, id int, quota int) {
+func seedUser(t *testing.T, id int, quota float64) {
 	t.Helper()
 	user := &model.User{Id: id, Username: "test_user", Quota: quota, Status: common.UserStatusEnabled}
 	require.NoError(t, model.DB.Create(user).Error)
 }
 
-func seedToken(t *testing.T, id int, userId int, key string, remainQuota int) {
+func seedToken(t *testing.T, id int, userId int, key string, remainQuota float64) {
 	t.Helper()
 	token := &model.Token{
 		Id:          id,
@@ -107,7 +107,7 @@ func seedToken(t *testing.T, id int, userId int, key string, remainQuota int) {
 	require.NoError(t, model.DB.Create(token).Error)
 }
 
-func seedSubscription(t *testing.T, id int, userId int, amountTotal int64, amountUsed int64) {
+func seedSubscription(t *testing.T, id int, userId int, amountTotal float64, amountUsed float64) {
 	t.Helper()
 	sub := &model.UserSubscription{
 		Id:          id,
@@ -141,7 +141,7 @@ func seedChargedAccounting(t *testing.T, userID, channelID, tokenID, quota, requ
 	}
 }
 
-func makeTask(userId, channelId, quota, tokenId int, billingSource string, subscriptionId int) *model.Task {
+func makeTask(userId, channelId int, quota float64, tokenId int, billingSource string, subscriptionId int) *model.Task {
 	return &model.Task{
 		TaskID:    "task_" + time.Now().Format("150405.000"),
 		UserId:    userId,
@@ -517,49 +517,49 @@ func TestTaskBillingContextPriceDataFiltersMultiplier(t *testing.T) {
 // Read-back helpers
 // ---------------------------------------------------------------------------
 
-func getUserQuota(t *testing.T, id int) int {
+func getUserQuota(t *testing.T, id int) float64 {
 	t.Helper()
 	var user model.User
 	require.NoError(t, model.DB.Select("quota").Where("id = ?", id).First(&user).Error)
 	return user.Quota
 }
 
-func getUserUsageAccounting(t *testing.T, id int) (int, int) {
+func getUserUsageAccounting(t *testing.T, id int) (float64, int) {
 	t.Helper()
 	var user model.User
 	require.NoError(t, model.DB.Select("used_quota", "request_count").Where("id = ?", id).First(&user).Error)
 	return user.UsedQuota, user.RequestCount
 }
 
-func getChannelUsedQuota(t *testing.T, id int) int64 {
+func getChannelUsedQuota(t *testing.T, id int) float64 {
 	t.Helper()
 	var channel model.Channel
 	require.NoError(t, model.DB.Select("used_quota").Where("id = ?", id).First(&channel).Error)
 	return channel.UsedQuota
 }
 
-func getTokenRemainQuota(t *testing.T, id int) int {
+func getTokenRemainQuota(t *testing.T, id int) float64 {
 	t.Helper()
 	var token model.Token
 	require.NoError(t, model.DB.Select("remain_quota").Where("id = ?", id).First(&token).Error)
 	return token.RemainQuota
 }
 
-func getTokenUsedQuota(t *testing.T, id int) int {
+func getTokenUsedQuota(t *testing.T, id int) float64 {
 	t.Helper()
 	var token model.Token
 	require.NoError(t, model.DB.Select("used_quota").Where("id = ?", id).First(&token).Error)
 	return token.UsedQuota
 }
 
-func getSubscriptionUsed(t *testing.T, id int) int64 {
+func getSubscriptionUsed(t *testing.T, id int) float64 {
 	t.Helper()
 	var sub model.UserSubscription
 	require.NoError(t, model.DB.Select("amount_used").Where("id = ?", id).First(&sub).Error)
 	return sub.AmountUsed
 }
 
-func getTaskQuota(t *testing.T, id int64) int {
+func getTaskQuota(t *testing.T, id int64) float64 {
 	t.Helper()
 	var task model.Task
 	require.NoError(t, model.DB.Select("quota").Where("id = ?", id).First(&task).Error)
@@ -923,8 +923,8 @@ func TestRefundTaskQuota_Subscription(t *testing.T) {
 	ctx := context.Background()
 
 	const userID, tokenID, channelID, subID = 2, 2, 2, 1
-	const preConsumed = 2000
-	const subTotal, subUsed int64 = 100000, 50000
+	const preConsumed = 2000.0
+	const subTotal, subUsed = 100000.0, 50000.0
 	const tokenRemain = 8000
 
 	seedUser(t, userID, 0)
@@ -939,7 +939,7 @@ func TestRefundTaskQuota_Subscription(t *testing.T) {
 	assert.True(t, RefundTaskQuota(ctx, task, "subscription task failed"))
 
 	// Subscription used should decrease by preConsumed
-	assert.Equal(t, subUsed-int64(preConsumed), getSubscriptionUsed(t, subID))
+	assert.Equal(t, subUsed-preConsumed, getSubscriptionUsed(t, subID))
 
 	// Token should also be refunded
 	assert.Equal(t, tokenRemain+preConsumed, getTokenRemainQuota(t, tokenID))
@@ -1173,7 +1173,7 @@ func TestRecalculate_Subscription_NegativeDelta(t *testing.T) {
 	const userID, tokenID, channelID, subID = 14, 14, 14, 2
 	const preConsumed = 5000
 	const actualQuota = 2000 // over-charged by 3000
-	const subTotal, subUsed int64 = 100000, 50000
+	const subTotal, subUsed = 100000.0, 50000.0
 	const tokenRemain = 8000
 
 	seedUser(t, userID, 0)
@@ -1212,7 +1212,7 @@ func TestRecalculate_Subscription_NegativeDelta(t *testing.T) {
 // simulatePollBilling reproduces the CAS + billing logic from updateVideoSingleTask.
 // It takes a persisted task (already in DB), applies the new status, and performs
 // the conditional update + billing exactly as the polling loop does.
-func simulatePollBilling(ctx context.Context, task *model.Task, newStatus model.TaskStatus, actualQuota int) {
+func simulatePollBilling(ctx context.Context, task *model.Task, newStatus model.TaskStatus, actualQuota float64) {
 	snap := task.Snapshot()
 
 	shouldRefund := false
@@ -1405,7 +1405,7 @@ func TestNonTerminalUpdate_NoBilling(t *testing.T) {
 // ===========================================================================
 
 type mockAdaptor struct {
-	adjustReturn int
+	adjustReturn float64
 }
 
 func (m *mockAdaptor) Init(_ *relaycommon.RelayInfo) {}
@@ -1415,7 +1415,7 @@ func (m *mockAdaptor) FetchTask(string, string, *model.Task, string) (*http.Resp
 func (m *mockAdaptor) ParseTaskResult(*model.Task, *http.Response, []byte) (*relaycommon.TaskInfo, error) {
 	return nil, nil
 }
-func (m *mockAdaptor) AdjustBillingOnComplete(_ *model.Task, _ *relaycommon.TaskInfo) int {
+func (m *mockAdaptor) AdjustBillingOnComplete(_ *model.Task, _ *relaycommon.TaskInfo) float64 {
 	return m.adjustReturn
 }
 

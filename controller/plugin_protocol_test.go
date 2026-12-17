@@ -385,7 +385,7 @@ func (a *terminalSettlementPollingAdaptor) ParseTaskResult(*model.Task, *http.Re
 	}, nil
 }
 
-func (a *terminalSettlementPollingAdaptor) AdjustBillingOnComplete(task *model.Task, _ *relaycommon.TaskInfo) int {
+func (a *terminalSettlementPollingAdaptor) AdjustBillingOnComplete(task *model.Task, _ *relaycommon.TaskInfo) float64 {
 	close(a.started)
 	<-a.release
 	a.completed = true

@@ -98,7 +98,7 @@ func runFixedPriceAccountingCases(t *testing.T, db, logDB *gorm.DB) {
 	t.Helper()
 	const mixed = `len <= 32000 ? tier("short", fixed(0.01)) : tier("long", p * 2)`
 	const flat = `tier("request", fixed(0.01))`
-	const startingQuota = 2_000_000
+	const startingQuota = 2_000_000.0
 	const imageExpression = `tier("standard", p * 5 + cr * 1.25 + img * 8 + img_cr * 2 + c * 30)`
 	imageUsage := &dto.Usage{PromptTokens: 1000, CompletionTokens: 100, TotalTokens: 1100,
 		PromptTokensDetails: dto.InputTokenDetails{CachedTokens: 300, ImageTokens: 600, CachedTokensDetails: &dto.CachedTokenDetails{ImageTokens: common.GetPointer(200)}}}
@@ -110,9 +110,10 @@ func runFixedPriceAccountingCases(t *testing.T, db, logDB *gorm.DB) {
 		usage                                     *dto.Usage
 		audio, stream, refund, insufficient, tool bool
 		realtime, reserveInsufficient             bool
-		wallet, outboundImages, retryReservation  int
+		wallet, retryReservation                  float64
+		outboundImages                            int
 		groupRatio                                float64
-		want                                      int
+		want                                      float64
 		unit                                      billingexpr.BillingUnit
 		requestedImages, actualImages             int
 	}{
@@ -195,7 +196,7 @@ func runFixedPriceAccountingCases(t *testing.T, db, logDB *gorm.DB) {
 				require.NoError(t, err)
 				assert.Equal(t, quota-reservation, held)
 				if tc.outboundImages > 0 {
-					reserveErr := PrepareImageBillingForRequest(ctx, info, tc.outboundImages)
+					reserveErr := PrepareImageBillingForRequest(ctx, info, int(tc.outboundImages))
 					if tc.reserveInsufficient {
 						require.NotNil(t, reserveErr)
 						assert.Equal(t, types.ErrorCodeInsufficientUserQuota, reserveErr.GetErrorCode())
@@ -1214,7 +1215,7 @@ func TestComposeTieredTextQuotaErrorFallbackUsesPreConsumedQuota(t *testing.T) {
 	// tieredResult=nil simulates a settlement error where TryTieredSettle
 	// falls back to FinalPreConsumedQuota (2000), which differs from
 	// EstimatedQuotaBeforeGroup * GroupRatio (1250).
-	preConsumedFallback := 2000
+	preConsumedFallback := 2000.0
 	quota := composeTieredTextQuota(relayInfo, summary, preConsumedFallback, nil)
 
 	require.Equal(t, int64(12500), summary.ToolCallSurchargeQuota.Round(0).IntPart())
@@ -1458,7 +1459,7 @@ func TestClaudeCacheOnlyUsageRemainsBillable(t *testing.T) {
 	for _, tc := range []struct {
 		name      string
 		usage     dto.ClaudeUsage
-		wantQuota int
+		wantQuota float64
 	}{
 		{name: "one-hour cache write", usage: dto.ClaudeUsage{CacheCreationInputTokens: 20000, CacheCreation: &dto.ClaudeCacheCreationUsage{Ephemeral1hInputTokens: 20000}}, wantQuota: 100000},
 		{name: "five-minute cache write", usage: dto.ClaudeUsage{CacheCreationInputTokens: 100, CacheCreation: &dto.ClaudeCacheCreationUsage{Ephemeral5mInputTokens: 100}}, wantQuota: 313},
@@ -1482,7 +1483,7 @@ func TestClaudeCacheOnlyUsageRemainsBillable(t *testing.T) {
 			assert.Zero(t, summary.CompletionTokens)
 			assert.Equal(t, tc.wantQuota, summary.Quota)
 			assert.Equal(t, tc.wantQuota > 0, summary.hasBillableUsage())
-			t.Logf("input=%d output=%d quota=%d", summary.PromptTokens, summary.CompletionTokens, summary.Quota)
+			t.Logf("input=%d output=%d quota=%g", summary.PromptTokens, summary.CompletionTokens, summary.Quota)
 		})
 	}
 }

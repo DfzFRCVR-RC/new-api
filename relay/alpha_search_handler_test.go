@@ -79,20 +79,20 @@ func TestBuildAlphaSearchRequestBodyRewritesModel(t *testing.T) {
 }
 
 type recordedSettlement struct {
-	settled  []int
+	settled  []float64
 	refunded bool
 }
 
-func (s *recordedSettlement) Settle(quota int) error {
+func (s *recordedSettlement) Settle(quota float64) error {
 	s.settled = append(s.settled, quota)
 	return nil
 }
 func (s *recordedSettlement) Refund(*gin.Context)    { s.refunded = true }
 func (*recordedSettlement) NeedsRefund() bool        { return false }
-func (*recordedSettlement) GetPreConsumedQuota() int { return 0 }
-func (*recordedSettlement) Reserve(int) error        { return nil }
+func (*recordedSettlement) GetPreConsumedQuota() float64 { return 0 }
+func (*recordedSettlement) Reserve(float64) error      { return nil }
 
-func (*recordedSettlement) ReserveBeforeSubmit(int) error { return nil }
+func (*recordedSettlement) ReserveBeforeSubmit(float64) error { return nil }
 
 // /v1/tools/search and /v1/tools/fetch follow /v1/alpha/search: the raw body
 // reaches /v1/tools/* unchanged and the response returns unchanged. With only

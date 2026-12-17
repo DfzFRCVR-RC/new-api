@@ -806,7 +806,7 @@ export function extractUsage() { return {seconds:2}; }
 	for _, tc := range []struct {
 		name, perCallPrice, wantCode string
 		expressions                  map[string]string
-		wallet, wantQuota            int
+		wallet, wantQuota            float64
 		wantSubmitted                []string
 	}{
 		{name: "per-call plugin drops the previous expression", expressions: map[string]string{"retry-a::declared-model": `tier("a", u("seconds") * 0.02)`}, perCallPrice: `{"declared-model":0.04}`, wallet: 1 << 30, wantQuota: 40000, wantSubmitted: []string{"a", "b"}},
@@ -835,7 +835,7 @@ export function extractUsage() { return {seconds:2}; }
 			// limit is the most the wallet can hold.
 			billing := &imageReservation{limit: tc.wallet}
 			var submitted []string
-			var heldAtSubmit []int
+			var heldAtSubmit []float64
 			server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 				attempt, _, _ := strings.Cut(strings.TrimPrefix(r.URL.Path, "/"), "/")
 				submitted = append(submitted, attempt)

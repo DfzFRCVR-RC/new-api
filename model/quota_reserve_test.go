@@ -11,7 +11,7 @@ import (
 	"gorm.io/gorm"
 )
 
-func createReserveTestUser(t *testing.T, quota int) User {
+func createReserveTestUser(t *testing.T, quota float64) User {
 	t.Helper()
 	user := User{
 		Username:    "reserve-user-" + common.GetRandomString(6),
@@ -27,7 +27,7 @@ func createReserveTestUser(t *testing.T, quota int) User {
 	return user
 }
 
-func createReserveTestToken(t *testing.T, remainQuota int) Token {
+func createReserveTestToken(t *testing.T, remainQuota float64) Token {
 	t.Helper()
 	token := Token{
 		UserId:      1,
@@ -41,7 +41,7 @@ func createReserveTestToken(t *testing.T, remainQuota int) Token {
 	return token
 }
 
-func getUserQuotaFromDB(t *testing.T, id int) int {
+func getUserQuotaFromDB(t *testing.T, id int) float64 {
 	t.Helper()
 	var user User
 	require.NoError(t, DB.Select("quota").First(&user, id).Error)
@@ -61,14 +61,14 @@ func resetBatchUpdateTestState(t *testing.T) {
 	common.BatchUpdateEnabled = false
 	for i := range BatchUpdateTypeCount {
 		batchUpdateLocks[i].Lock()
-		batchUpdateStores[i] = make(map[int]int)
+		batchUpdateStores[i] = make(map[int]float64)
 		batchUpdateLocks[i].Unlock()
 	}
 	t.Cleanup(func() {
 		common.BatchUpdateEnabled = oldBatchEnabled
 		for i := range BatchUpdateTypeCount {
 			batchUpdateLocks[i].Lock()
-			batchUpdateStores[i] = make(map[int]int)
+			batchUpdateStores[i] = make(map[int]float64)
 			batchUpdateLocks[i].Unlock()
 		}
 	})
@@ -161,7 +161,7 @@ func TestBatchUpdateAccumulatorSaturatesOverflow(t *testing.T) {
 	batchUpdateLocks[BatchUpdateTypeUserQuota].Unlock()
 
 	batchUpdateLocks[BatchUpdateTypeUserQuota].Lock()
-	batchUpdateStores[BatchUpdateTypeUserQuota] = make(map[int]int)
+	batchUpdateStores[BatchUpdateTypeUserQuota] = make(map[int]float64)
 	batchUpdateLocks[BatchUpdateTypeUserQuota].Unlock()
 	addNewRecord(BatchUpdateTypeUserQuota, 1, math.MinInt)
 	addNewRecord(BatchUpdateTypeUserQuota, 1, -1)
