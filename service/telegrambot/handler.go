@@ -283,7 +283,7 @@ func (b *Bot) handleSessionInput(ctx context.Context, chatId int64, tgId int64, 
 		b.reply(chatId, "请发送额度（整数，0 表示无限额度）：")
 
 	case "newkey.quota":
-		var quota int
+		var quota float64
 		if _, err := fmt.Sscanf(strings.TrimSpace(text), "%d", &quota); err != nil || quota < 0 {
 			b.reply(chatId, "请输入非负整数：")
 			return

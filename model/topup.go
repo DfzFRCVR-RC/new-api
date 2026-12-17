@@ -58,7 +58,7 @@ func (topUp *TopUp) Insert() error {
 	return err
 }
 
-func topUpQuotaMaxCurrent(creditedQuota int) (int, error) {
+func topUpQuotaMaxCurrent(creditedQuota float64) (float64, error) {
 	if creditedQuota <= 0 || creditedQuota > common.MaxWalletQuota {
 		return 0, ErrInvalidTopUpQuota
 	}
@@ -68,7 +68,7 @@ func topUpQuotaMaxCurrent(creditedQuota int) (int, error) {
 // ValidateTopUpQuotaCapacity performs the user-facing pre-payment check. The
 // settlement path repeats the same invariant with an atomic conditional
 // update, because the wallet balance can change after checkout creation.
-func ValidateTopUpQuotaCapacity(userId int, creditedQuota int) error {
+func ValidateTopUpQuotaCapacity(userId int, creditedQuota float64) error {
 	maxCurrentQuota, err := topUpQuotaMaxCurrent(creditedQuota)
 	if err != nil {
 		return err
@@ -87,7 +87,7 @@ func ValidateTopUpQuotaCapacity(userId int, creditedQuota int) error {
 // creditTopUpQuota atomically enforces the wallet ceiling while adding quota.
 // Keeping the predicate and increment in one UPDATE prevents two
 // concurrent callbacks from both passing a separate read/check.
-func creditTopUpQuota(tx *gorm.DB, userId int, creditedQuota int, updates map[string]any) error {
+func creditTopUpQuota(tx *gorm.DB, userId int, creditedQuota float64, updates map[string]any) error {
 	maxCurrentQuota, err := topUpQuotaMaxCurrent(creditedQuota)
 	if err != nil {
 		return err
@@ -184,7 +184,7 @@ func RechargeEpay(tradeNo string, actualPaymentMethod string, callerIp string) (
 		refCol = `"trade_no"`
 	}
 
-	var quotaToAdd int
+	var quotaToAdd float64
 	topUp := &TopUp{}
 	err = DB.Transaction(func(tx *gorm.DB) error {
 		if err := lockForUpdate(tx).Where(refCol+" = ?", tradeNo).First(topUp).Error; err != nil {
@@ -238,7 +238,7 @@ func Recharge(referenceId string, customerId string, callerIp string) (err error
 		return errors.New("payment order number not provided")
 	}
 
-	var quota int
+	var quota float64
 	topUp := &TopUp{}
 
 	refCol := "`trade_no`"
@@ -458,7 +458,7 @@ func ManualCompleteTopUp(tradeNo string, callerIp string) error {
 	}
 
 	var userId int
-	var quotaToAdd int
+	var quotaToAdd float64
 	var payMoney float64
 	var paymentMethod string
 
@@ -527,7 +527,7 @@ func RechargeCreem(referenceId string, customerEmail string, customerName string
 		return errors.New("payment order number not provided")
 	}
 
-	var quota int
+	var quota float64
 	topUp := &TopUp{}
 
 	refCol := "`trade_no`"
@@ -599,7 +599,7 @@ func RechargeWaffo(tradeNo string, callerIp string) (err error) {
 		return errors.New("payment order number not provided")
 	}
 
-	var quotaToAdd int
+	var quotaToAdd float64
 	topUp := &TopUp{}
 
 	refCol := "`trade_no`"
@@ -659,7 +659,7 @@ func RechargeWaffoPancake(tradeNo string) (err error) {
 		return errors.New("payment order number not provided")
 	}
 
-	var quotaToAdd int
+	var quotaToAdd float64
 	topUp := &TopUp{}
 
 	refCol := "`trade_no`"

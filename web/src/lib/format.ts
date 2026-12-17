@@ -22,7 +22,6 @@ import {
   formatCurrencyFromUSD,
   formatQuotaWithCurrency,
   getCurrencyDisplay,
-  getCurrencyFractionDigits,
 } from './currency'
 
 // ============================================================================
@@ -88,8 +87,8 @@ export function formatCurrencyUSD(value: number | null | undefined): string {
  */
 export function formatQuota(quota: number): string {
   return formatQuotaWithCurrency(quota, {
-    digitsLarge: 2,
-    digitsSmall: 4,
+    digitsLarge: 6,
+    digitsSmall: 6,
     abbreviate: true,
   })
 }
@@ -112,7 +111,8 @@ export function parseQuotaFromDollars(amount: number): number {
 
   const usdAmount = exchangeRate > 0 ? amount / exchangeRate : amount
 
-  return Math.round(usdAmount * config.quotaPerUnit)
+  // 支持小数：保留最多 6 位小数，不再四舍五入成整数
+  return Math.round(usdAmount * config.quotaPerUnit * 1e6) / 1e6
 }
 
 /**
@@ -145,10 +145,10 @@ export function quotaUnitsToEditableAmount(units: number): number {
   const amount = quotaUnitsToDisplayAmount(units, config.quotaPerUnit, meta)
 
   if (meta.kind === 'tokens') {
-    return Math.round(amount)
+    return amount
   }
 
-  return Number(amount.toFixed(getCurrencyFractionDigits(amount)))
+  return Number(amount.toFixed(6))
 }
 
 /** Return the input step matching the configured editable quota precision. */
@@ -158,7 +158,7 @@ export function getEditableQuotaStep(): number {
     return 1
   }
 
-  return 10 ** -getCurrencyFractionDigits(0)
+  return 0.000001
 }
 
 // ============================================================================

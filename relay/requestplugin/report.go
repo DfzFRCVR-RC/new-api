@@ -166,7 +166,7 @@ type reportEvent struct {
 }
 
 type reportCost struct {
-	Quota int     `json:"quota"`
+	Quota float64 `json:"quota"`
 	USD   float64 `json:"usd"`
 }
 

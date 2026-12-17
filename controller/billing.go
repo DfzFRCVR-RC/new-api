@@ -13,7 +13,7 @@ import (
 // currency rate, TOKENS keeps the raw quota count. OpenAI-compatible billing
 // endpoints must use the same unit as the site display so external clients see
 // the same balance as the console.
-func quotaDisplayAmount(quota int) float64 {
+func quotaDisplayAmount(quota float64) float64 {
 	amount := float64(quota)
 	if operation_setting.GetQuotaDisplayType() == operation_setting.QuotaDisplayTypeTokens {
 		return amount
@@ -29,8 +29,8 @@ func quotaDisplayAmount(quota int) float64 {
 }
 
 func GetSubscription(c *gin.Context) {
-	var remainQuota int
-	var usedQuota int
+	var remainQuota float64
+	var usedQuota float64
 	var err error
 	var token *model.Token
 	var expiredTime int64
@@ -61,7 +61,7 @@ func GetSubscription(c *gin.Context) {
 	quota := remainQuota + usedQuota
 	amount := quotaDisplayAmount(quota)
 	if token != nil && token.UnlimitedQuota {
-		amount = 100000000
+		amount = common.UnlimitedQuotaAmount
 	}
 	subscription := OpenAISubscriptionResponse{
 		Object:             "billing_subscription",
@@ -76,7 +76,7 @@ func GetSubscription(c *gin.Context) {
 }
 
 func GetUsage(c *gin.Context) {
-	var quota int
+	var quota float64
 	var err error
 	var token *model.Token
 	if common.DisplayTokenStatEnabled {

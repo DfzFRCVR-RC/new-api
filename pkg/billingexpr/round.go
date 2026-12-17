@@ -9,11 +9,11 @@ import "github.com/QuantumNous/new-api/common"
 //
 // It delegates to common.QuotaRound so all quota rounding/conversion shares
 // one saturation + logging policy (see common/quota_math.go).
-func QuotaRound(f float64) int {
+func QuotaRound(f float64) float64 {
 	return common.QuotaRound(f)
 }
 
 // QuotaRoundStrict rejects an unrepresentable pre-consume estimate.
-func QuotaRoundStrict(f float64) (int, error) {
+func QuotaRoundStrict(f float64) (float64, error) {
 	return common.QuotaRoundStrict(f)
 }

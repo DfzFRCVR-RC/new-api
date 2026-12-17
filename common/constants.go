@@ -127,9 +127,12 @@ var TurnstileSecretKey = ""
 var TelegramBotToken = ""
 var TelegramBotName = ""
 
-var QuotaForNewUser = 0
-var QuotaForInviter = 0
-var QuotaForInvitee = 0
+// UnlimitedQuotaAmount 是无限额度令牌对外展示的余额数值（不再是 -1 / 负数）
+var UnlimitedQuotaAmount float64 = 100000000
+
+var QuotaForNewUser float64 = 0
+var QuotaForInviter float64 = 0
+var QuotaForInvitee float64 = 0
 var ChannelDisableThreshold = 5.0
 var AutomaticDisableChannelEnabled = false
 var AutomaticEnableChannelEnabled = false

@@ -21,12 +21,12 @@ const (
 	BatchUpdateTypeCount // if you add a new type, you need to add a new map and a new lock
 )
 
-var batchUpdateStores []map[int]int
+var batchUpdateStores []map[int]float64
 var batchUpdateLocks []sync.Mutex
 
 func init() {
 	for range BatchUpdateTypeCount {
-		batchUpdateStores = append(batchUpdateStores, make(map[int]int))
+		batchUpdateStores = append(batchUpdateStores, make(map[int]float64))
 		batchUpdateLocks = append(batchUpdateLocks, sync.Mutex{})
 	}
 }
@@ -40,7 +40,7 @@ func InitBatchUpdater() {
 	})
 }
 
-func addNewRecord(type_ int, id int, value int) {
+func addNewRecord(type_ int, id int, value float64) {
 	batchUpdateLocks[type_].Lock()
 	defer batchUpdateLocks[type_].Unlock()
 	old, ok := batchUpdateStores[type_][id]
@@ -50,12 +50,12 @@ func addNewRecord(type_ int, id int, value int) {
 	}
 
 	sum := old + value
-	if (value > 0 && sum < old) || (value < 0 && sum > old) {
-		common.SysError(common.LogText("batch update overflow: type=%d id=%d old=%d value=%d", type_, id, old, value))
+	if math.IsInf(sum, 0) || math.IsNaN(sum) {
+		common.SysError(common.LogText("batch update overflow: type=%d id=%d old=%g value=%g", type_, id, old, value))
 		if value > 0 {
-			sum = math.MaxInt
+			sum = common.MaxWalletQuota
 		} else {
-			sum = math.MinInt
+			sum = -common.MaxWalletQuota
 		}
 	}
 	batchUpdateStores[type_][id] = sum
@@ -79,11 +79,11 @@ func batchUpdate() {
 	}
 
 	common.SysLog(common.LogText("batch update started"))
-	stores := make([]map[int]int, BatchUpdateTypeCount)
+	stores := make([]map[int]float64, BatchUpdateTypeCount)
 	for i := range BatchUpdateTypeCount {
 		batchUpdateLocks[i].Lock()
 		stores[i] = batchUpdateStores[i]
-		batchUpdateStores[i] = make(map[int]int)
+		batchUpdateStores[i] = make(map[int]float64)
 		batchUpdateLocks[i].Unlock()
 	}
 
@@ -119,7 +119,7 @@ func batchUpdate() {
 		userIDs[key] = struct{}{}
 	}
 	for key := range userIDs {
-		updateUserQuotaUsedQuotaAndRequestCount(key, userQuotaStore[key], usedQuotaStore[key], requestCountStore[key])
+		updateUserQuotaUsedQuotaAndRequestCount(key, userQuotaStore[key], usedQuotaStore[key], int(requestCountStore[key]))
 	}
 	common.SysLog(common.LogText("batch update finished"))
 }

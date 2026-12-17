@@ -422,18 +422,18 @@ func TestZeroTokens(t *testing.T) {
 func TestQuotaRound(t *testing.T) {
 	tests := []struct {
 		in   float64
-		want int
+		want float64
 	}{
 		{0, 0},
-		{0.4, 0},
-		{0.5, 1},
-		{0.6, 1},
-		{1.5, 2},
-		{-0.5, -1},
-		{-0.6, -1},
-		{999.4999, 999},
-		{999.5, 1000},
-		{1e9 + 0.5, 1e9 + 1},
+		{0.4, 0.4},
+		{0.5, 0.5},
+		{0.6, 0.6},
+		{1.5, 1.5},
+		{-0.5, -0.5},
+		{-0.6, -0.6},
+		{999.4999, 999.4999},
+		{999.5, 999.5},
+		{1e9 + 0.5, 1e9 + 0.5},
 		// Oversized expression results saturate at the single-request limit (delegated to
 		// common.QuotaRound); full saturation coverage lives in common.
 		{3.6893488147419103e19, common.MaxQuota},
@@ -441,7 +441,7 @@ func TestQuotaRound(t *testing.T) {
 	for _, tt := range tests {
 		got := billingexpr.QuotaRound(tt.in)
 		if got != tt.want {
-			t.Errorf("QuotaRound(%f) = %d, want %d", tt.in, got, tt.want)
+			t.Errorf("QuotaRound(%f) = %g, want %g", tt.in, got, tt.want)
 		}
 	}
 }
@@ -503,7 +503,7 @@ func TestComputeTieredQuota_SameTier(t *testing.T) {
 	wantBefore := (80000*1.5 + 2000*7.5) / 1_000_000 * 500_000
 	wantAfter := billingexpr.QuotaRound(wantBefore * 1.5)
 	if result.ActualQuotaAfterGroup != wantAfter {
-		t.Errorf("after group: got %d, want %d", result.ActualQuotaAfterGroup, wantAfter)
+		t.Errorf("after group: got %g, want %g", result.ActualQuotaAfterGroup, wantAfter)
 	}
 	if result.CrossedTier {
 		t.Error("expected crossed_tier=false (both standard)")
@@ -731,7 +731,7 @@ func TestComputeTieredQuota_WithCacheCrossTier(t *testing.T) {
 		t.Errorf("before group: got %f, want %f", result.ActualQuotaBeforeGroup, wantBefore)
 	}
 	if result.ActualQuotaAfterGroup != wantAfter {
-		t.Errorf("after group: got %d, want %d", result.ActualQuotaAfterGroup, wantAfter)
+		t.Errorf("after group: got %g, want %g", result.ActualQuotaAfterGroup, wantAfter)
 	}
 	if !result.CrossedTier {
 		t.Error("expected crossed_tier=true (estimated standard, actual long_context)")
@@ -761,7 +761,7 @@ func TestComputeTieredQuota_BasicSettlement(t *testing.T) {
 		t.Errorf("before group = %f, want 2500", result.ActualQuotaBeforeGroup)
 	}
 	if result.ActualQuotaAfterGroup != 2500 {
-		t.Errorf("after group = %d, want 2500", result.ActualQuotaAfterGroup)
+		t.Errorf("after group = %g, want 2500", result.ActualQuotaAfterGroup)
 	}
 	if result.MatchedTier != "default" {
 		t.Errorf("tier = %q, want default", result.MatchedTier)
@@ -784,7 +784,7 @@ func TestComputeTieredQuota_WithGroupRatio(t *testing.T) {
 	}
 	// exprOutput = 1500; quotaBeforeGroup = 750; afterGroup = round(750 * 2.0) = 1500
 	if result.ActualQuotaAfterGroup != 1500 {
-		t.Errorf("after group = %d, want 1500", result.ActualQuotaAfterGroup)
+		t.Errorf("after group = %g, want 1500", result.ActualQuotaAfterGroup)
 	}
 }
 
@@ -803,7 +803,7 @@ func TestComputeTieredQuota_ZeroTokens(t *testing.T) {
 		t.Fatal(err)
 	}
 	if result.ActualQuotaAfterGroup != 0 {
-		t.Errorf("after group = %d, want 0", result.ActualQuotaAfterGroup)
+		t.Errorf("after group = %g, want 0", result.ActualQuotaAfterGroup)
 	}
 }
 
@@ -823,7 +823,7 @@ func TestComputeTieredQuota_RoundingEdge(t *testing.T) {
 	}
 	// 3 * 0.5 = 1.5 (expr); quota = 1.5 / 1M * 500K = 0.75; round(0.75) = 1
 	if result.ActualQuotaAfterGroup != 1 {
-		t.Errorf("after group = %d, want 1 (round 0.75 up)", result.ActualQuotaAfterGroup)
+		t.Errorf("after group = %g, want 1 (round 0.75 up)", result.ActualQuotaAfterGroup)
 	}
 }
 
@@ -843,7 +843,7 @@ func TestComputeTieredQuota_RoundingEdgeDown(t *testing.T) {
 	}
 	// 3 * 0.4 = 1.2 (expr); quota = 1.2 / 1M * 500K = 0.6; round(0.6) = 1
 	if result.ActualQuotaAfterGroup != 1 {
-		t.Errorf("after group = %d, want 1 (round 0.6 up)", result.ActualQuotaAfterGroup)
+		t.Errorf("after group = %g, want 1 (round 0.6 up)", result.ActualQuotaAfterGroup)
 	}
 }
 
@@ -865,7 +865,7 @@ func TestComputeTieredQuotaWithRequest_ProbeAffectsQuota(t *testing.T) {
 	}
 	// normal: p*2 = 2000; quota = 2000 / 1M * 500K = 1000
 	if r1.ActualQuotaAfterGroup != 1000 {
-		t.Errorf("normal = %d, want 1000", r1.ActualQuotaAfterGroup)
+		t.Errorf("normal = %g, want 1000", r1.ActualQuotaAfterGroup)
 	}
 
 	// With request: fast tier
@@ -877,7 +877,7 @@ func TestComputeTieredQuotaWithRequest_ProbeAffectsQuota(t *testing.T) {
 	}
 	// fast: p*4 = 4000; quota = 4000 / 1M * 500K = 2000
 	if r2.ActualQuotaAfterGroup != 2000 {
-		t.Errorf("fast = %d, want 2000", r2.ActualQuotaAfterGroup)
+		t.Errorf("fast = %g, want 2000", r2.ActualQuotaAfterGroup)
 	}
 	if !r2.CrossedTier {
 		t.Error("expected CrossedTier = true when probe changes tier")
@@ -904,7 +904,7 @@ func TestComputeTieredQuota_BoundaryTierCrossing(t *testing.T) {
 		t.Errorf("at boundary: tier = %s, want small", r1.MatchedTier)
 	}
 	if r1.ActualQuotaAfterGroup != 50000 {
-		t.Errorf("at boundary: quota = %d, want 50000", r1.ActualQuotaAfterGroup)
+		t.Errorf("at boundary: quota = %g, want 50000", r1.ActualQuotaAfterGroup)
 	}
 
 	// Past boundary: large, p*2 = 200002; quota = 200002 / 1M * 500K = 100001
@@ -916,7 +916,7 @@ func TestComputeTieredQuota_BoundaryTierCrossing(t *testing.T) {
 		t.Errorf("past boundary: tier = %s, want large", r2.MatchedTier)
 	}
 	if r2.ActualQuotaAfterGroup != 100001 {
-		t.Errorf("past boundary: quota = %d, want 100001", r2.ActualQuotaAfterGroup)
+		t.Errorf("past boundary: quota = %g, want 100001", r2.ActualQuotaAfterGroup)
 	}
 	if !r2.CrossedTier {
 		t.Error("expected CrossedTier = true")

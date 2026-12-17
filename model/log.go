@@ -64,7 +64,7 @@ type Log struct {
 	Username          string `json:"username" gorm:"index;index:index_username_model_name,priority:2;default:''"`
 	TokenName         string `json:"token_name" gorm:"index;default:''"`
 	ModelName         string `json:"model_name" gorm:"index;index:index_username_model_name,priority:1;default:''"`
-	Quota             int    `json:"quota" gorm:"default:0"`
+	Quota             float64 `json:"quota" gorm:"type:real;default:0"`
 	PromptTokens      int    `json:"prompt_tokens" gorm:"default:0"`
 	CompletionTokens  int    `json:"completion_tokens" gorm:"default:0"`
 	UseTime           int    `json:"use_time" gorm:"default:0"`
@@ -328,7 +328,7 @@ type RecordConsumeLogParams struct {
 	CompletionTokens int               `json:"completion_tokens"`
 	ModelName        string            `json:"model_name"`
 	TokenName        string            `json:"token_name"`
-	Quota            int               `json:"quota"`
+	Quota            float64           `json:"quota"`
 	Content          []*common.Message `json:"content"`
 	TokenId          int               `json:"token_id"`
 	UseTimeSeconds   int               `json:"use_time_seconds"`
@@ -420,7 +420,7 @@ type RecordTaskBillingLogParams struct {
 	Content   []*common.Message
 	ChannelId int
 	ModelName string
-	Quota     int
+	Quota     float64
 	TokenId   int
 	Group     string
 	Other     *LogOther
@@ -685,7 +685,7 @@ func streamLogs(tx *gorm.DB, order string, fn func(*Log) error) error {
 }
 
 type Stat struct {
-	Quota int `json:"quota"`
+	Quota float64 `json:"quota"`
 	Rpm   int `json:"rpm"`
 	Tpm   int `json:"tpm"`
 }

@@ -458,7 +458,7 @@ func (r *Realtime) isClosed() bool {
 // report, which runs at response.done. eventType is the type the session
 // already read; usage and quota are what a response.done was billed, nil
 // and 0 for any other event. Audio deltas are never read.
-func (r *Realtime) ServerEvent(eventType string, message []byte, usage *dto.RealtimeUsage, quota int) {
+func (r *Realtime) ServerEvent(eventType string, message []byte, usage *dto.RealtimeUsage, quota float64) {
 	if len(r.reply) == 0 && len(r.reports) == 0 || r.isClosed() {
 		r.toClient(message)
 		return
@@ -587,7 +587,7 @@ func (r *Realtime) event(response *realtimeResponse, eventType string, message [
 
 // done ends a response at its response.done: the check reads the rest of
 // its text, and the report gets the response.
-func (r *Realtime) done(response *realtimeResponse, message []byte, usage *dto.RealtimeUsage, quota int) {
+func (r *Realtime) done(response *realtimeResponse, message []byte, usage *dto.RealtimeUsage, quota float64) {
 	w := response.writer
 	switch {
 	case w != nil && w.stopped:
@@ -647,7 +647,7 @@ func (w *replyWriter) released(message []byte) []byte {
 
 // report queues the report of a finished response: the events the client
 // got, its usage, its quota and the entries since the last report.
-func (r *Realtime) report(response *realtimeResponse, usage *dto.RealtimeUsage, quota int) {
+func (r *Realtime) report(response *realtimeResponse, usage *dto.RealtimeUsage, quota float64) {
 	if response.capture == nil {
 		return
 	}

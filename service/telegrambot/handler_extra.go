@@ -173,7 +173,7 @@ func (b *Bot) cmdRedeem(chatId int64, userId int, args []string) {
 		b.reply(chatId, "兑换失败："+err.Error())
 		return
 	}
-	b.reply(chatId, fmt.Sprintf("兑换成功！\n获得额度：%s", formatQuotaShort(float64(quota))))
+	b.reply(chatId, fmt.Sprintf("兑换成功！\n获得额度：%s", formatQuotaShort(quota)))
 }
 
 // cmdNewKey 创建密钥（交互式，第 2 期先做简化版）
@@ -227,9 +227,9 @@ func (b *Bot) cmdConfirmNewKey(chatId int64, userId int) {
 	}
 
 	name, _ := payload["name"].(string)
-	quota := 0
+	quota := 0.0
 	if v, ok := payload["quota"].(float64); ok {
-		quota = int(v)
+		quota = v
 	}
 	days := 0
 	if v, ok := payload["days"].(float64); ok {

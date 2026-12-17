@@ -8,20 +8,25 @@ import (
 )
 
 // Quota conversions are centralized here so every billing path shares one
-// saturation + logging policy. Single-request charges stay bounded to int32;
-// top-ups and wallet-priced purchases use a JavaScript-safe 64-bit domain.
+// saturation + logging policy.
+// Quota values are fractional (float64) so the platform accepts arbitrary
+// decimals; the upper bound is raised to 1e18 to remove the old JavaScript
+// safe-integer (9007199254740991) ceiling.
 const (
-	MaxQuota       = math.MaxInt32
-	MinQuota       = math.MinInt32
-	MaxWalletQuota = 1<<53 - 1
+	MaxQuota       = 1e18
+	MinQuota       = -1e18
+	MaxWalletQuota = 1e18
 )
 
 // ValidateWalletQuota enforces the upper bound shared by wallet mutations.
 // Negative balances remain valid because billing can temporarily overdraw a
 // wallet; callers that accept credits must apply their own positive check.
-func ValidateWalletQuota(quota int) error {
-	if quota > MaxWalletQuota {
-		return fmt.Errorf("wallet quota exceeds %d", MaxWalletQuota)
+func ValidateWalletQuota(quota float64) error {
+	if math.IsNaN(quota) || math.IsInf(quota, 0) {
+		return fmt.Errorf("wallet quota is invalid")
+	}
+	if quota > MaxWalletQuota || quota < MinQuota {
+		return fmt.Errorf("wallet quota exceeds %g", MaxWalletQuota)
 	}
 	return nil
 }
@@ -44,7 +49,7 @@ type QuotaClamp struct {
 	Op       string         `json:"op"`       // "QuotaFromFloat" | "QuotaRound" | "QuotaFromDecimal" | "WalletQuotaFromDecimal"
 	Kind     QuotaClampKind `json:"kind"`     // "overflow" | "underflow" | "nan"
 	Original float64        `json:"original"` // best-effort pre-clamp value (decimal -> float64 approx)
-	Clamped  int            `json:"clamped"`  // the saturated result actually used
+	Clamped  float64        `json:"clamped"`  // the saturated result actually used
 }
 
 // Error lets the same typed value serve both as the settlement audit marker
@@ -53,7 +58,7 @@ func (c *QuotaClamp) Error() string {
 	if c == nil {
 		return ""
 	}
-	return fmt.Sprintf("quota conversion (%s) %s: original=%g, clamped=%d", c.Op, c.Kind, c.Original, c.Clamped)
+	return fmt.Sprintf("quota conversion (%s) %s: original=%g, clamped=%g", c.Op, c.Kind, c.Original, c.Clamped)
 }
 
 // AuditMap renders the clamp as the marker stored under a log's
@@ -71,105 +76,101 @@ func (c *QuotaClamp) AuditMap() map[string]any {
 	}
 }
 
-// saturateQuota converts an already-rounded single-request quota to int.
-// Whenever clamping (what would otherwise be an integer wraparound) or a NaN
-// fallback is triggered it logs a warning, because in
-// normal operation a single request never approaches these bounds — hitting
+// saturateQuota converts an already-computed quota value to the supported
+// domain. Whenever clamping or a NaN fallback is triggered it logs a warning,
+// because in normal operation a request never approaches these bounds — hitting
 // them signals a bug or an abusive request. `op` names the caller. When a
 // clamp occurs it returns a non-nil *QuotaClamp so callers can additionally
 // record the event (e.g. on the consume log); the returned pointer is nil for
 // in-range values.
-func saturateQuota(value float64, op string) (int, *QuotaClamp) {
+func saturateQuota(value float64, op string) (float64, *QuotaClamp) {
 	return saturateQuotaBounded(value, op, MaxQuota, MinQuota)
 }
 
-func saturateQuotaBounded(value float64, op string, maxQuota int, minQuota int) (int, *QuotaClamp) {
+func saturateQuotaBounded(value float64, op string, maxQuota float64, minQuota float64) (float64, *QuotaClamp) {
 	var clamp *QuotaClamp
 	switch {
 	case math.IsNaN(value):
 		clamp = &QuotaClamp{Op: op, Kind: QuotaClampNaN, Original: value, Clamped: 0}
-	case value > float64(maxQuota):
+	case value > maxQuota:
 		clamp = &QuotaClamp{Op: op, Kind: QuotaClampOverflow, Original: value, Clamped: maxQuota}
-	case value < float64(minQuota):
+	case value < minQuota:
 		clamp = &QuotaClamp{Op: op, Kind: QuotaClampUnderflow, Original: value, Clamped: minQuota}
 	default:
-		return int(value), nil
+		return value, nil
 	}
 	SysError(clamp.Error())
 	return clamp.Clamped, clamp
 }
 
-func strictQuota(quota int, clamp *QuotaClamp) (int, error) {
+func strictQuota(quota float64, clamp *QuotaClamp) (float64, error) {
 	if clamp != nil {
 		return 0, clamp
 	}
 	return quota, nil
 }
 
-// QuotaFromFloat converts a computed quota value to int, truncating toward
-// zero, with saturation. Use for float products of prices, ratios, and
-// user-controlled multipliers (image n, video seconds, resolution ratios).
-func QuotaFromFloat(value float64) int {
+// QuotaFromFloat converts a computed quota value to the supported domain.
+// Fractional values are preserved (no integer truncation) with saturation.
+func QuotaFromFloat(value float64) float64 {
 	quota, _ := QuotaFromFloatChecked(value)
 	return quota
 }
 
 // QuotaFromFloatChecked is QuotaFromFloat but also returns a non-nil
 // *QuotaClamp when the value was clamped, so billing callers can audit it.
-func QuotaFromFloatChecked(value float64) (int, *QuotaClamp) {
+func QuotaFromFloatChecked(value float64) (float64, *QuotaClamp) {
 	return saturateQuota(value, "QuotaFromFloat")
 }
 
 // QuotaFromFloatStrict converts an in-range value and returns a typed
 // *QuotaClamp error instead of allowing a saturated result to reach billing.
-func QuotaFromFloatStrict(value float64) (int, error) {
+func QuotaFromFloatStrict(value float64) (float64, error) {
 	return strictQuota(QuotaFromFloatChecked(value))
 }
 
-// QuotaRound converts a float64 quota value to int using half-away-from-zero
-// rounding, with saturation. Every tiered billing path (pre-consume,
-// settlement, breakdown validation, log fields) MUST use this to avoid +-1
-// discrepancies.
-func QuotaRound(value float64) int {
+// QuotaRound converts a float64 quota value with saturation. Kept for callers
+// that used to round to integer quota; decimals are now preserved.
+func QuotaRound(value float64) float64 {
 	quota, _ := QuotaRoundChecked(value)
 	return quota
 }
 
 // QuotaRoundChecked is QuotaRound but also returns a non-nil *QuotaClamp when
 // the value was clamped, so billing callers can audit it.
-func QuotaRoundChecked(value float64) (int, *QuotaClamp) {
-	return saturateQuota(math.Round(value), "QuotaRound")
+func QuotaRoundChecked(value float64) (float64, *QuotaClamp) {
+	return saturateQuota(value, "QuotaRound")
 }
 
-// QuotaRoundStrict rounds an in-range value and returns a typed *QuotaClamp
-// error instead of allowing a saturated result to reach billing.
-func QuotaRoundStrict(value float64) (int, error) {
+// QuotaRoundStrict returns a typed *QuotaClamp error instead of allowing a
+// saturated result to reach billing.
+func QuotaRoundStrict(value float64) (float64, error) {
 	return strictQuota(QuotaRoundChecked(value))
 }
 
-// QuotaFromDecimal converts a computed quota decimal to int with saturation.
-// The decimal is rounded (half away from zero) before conversion.
-func QuotaFromDecimal(d decimal.Decimal) int {
+// QuotaFromDecimal converts a computed quota decimal to the supported domain.
+// Fractional values are preserved.
+func QuotaFromDecimal(d decimal.Decimal) float64 {
 	quota, _ := QuotaFromDecimalChecked(d)
 	return quota
 }
 
 // QuotaFromDecimalChecked is QuotaFromDecimal but also returns a non-nil
 // *QuotaClamp when the value was clamped, so billing callers can audit it.
-func QuotaFromDecimalChecked(d decimal.Decimal) (int, *QuotaClamp) {
-	f, _ := d.Round(0).Float64()
+func QuotaFromDecimalChecked(d decimal.Decimal) (float64, *QuotaClamp) {
+	f, _ := d.Float64()
 	return saturateQuota(f, "QuotaFromDecimal")
 }
 
-// QuotaFromDecimalStrict converts an in-range single-request quota and rejects
-// a value that would otherwise be saturated at the int32 boundary.
-func QuotaFromDecimalStrict(d decimal.Decimal) (int, error) {
+// QuotaFromDecimalStrict converts an in-range quota and rejects a value that
+// would otherwise be saturated.
+func QuotaFromDecimalStrict(d decimal.Decimal) (float64, error) {
 	return strictQuota(QuotaFromDecimalChecked(d))
 }
 
 // WalletQuotaFromDecimalStrict converts wallet and top-up values within the
-// JavaScript-safe integer range, which is also exactly representable by float64.
-func WalletQuotaFromDecimalStrict(d decimal.Decimal) (int, error) {
-	f, _ := d.Round(0).Float64()
+// supported range.
+func WalletQuotaFromDecimalStrict(d decimal.Decimal) (float64, error) {
+	f, _ := d.Float64()
 	return strictQuota(saturateQuotaBounded(f, "WalletQuotaFromDecimal", MaxWalletQuota, -MaxWalletQuota))
 }

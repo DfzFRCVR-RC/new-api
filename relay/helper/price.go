@@ -78,7 +78,7 @@ func ModelPriceHelper(c *gin.Context, info *relaycommon.RelayInfo, promptTokens 
 		return modelPriceHelperTiered(c, info, billingModelName, promptTokens, groupRatioInfo)
 	}
 
-	var preConsumedQuota int
+	var preConsumedQuota float64
 	var modelRatio float64
 	var completionRatio float64
 	var cacheRatio float64
@@ -236,7 +236,7 @@ func ModelPriceHelperPerCall(c *gin.Context, info *relaycommon.RelayInfo) (hostt
 		}
 	}
 
-	var quota int
+	var quota float64
 	freeModel := false
 
 	if usePrice {

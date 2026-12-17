@@ -15,7 +15,6 @@ import (
 	"github.com/QuantumNous/new-api/setting/operation_setting"
 
 	"github.com/gin-gonic/gin"
-	"github.com/shopspring/decimal"
 )
 
 type tokenAutoGroupsInput struct {
@@ -44,14 +43,8 @@ type tokenResponse struct {
 	AutoGroups []string `json:"auto_groups"`
 }
 
-func maxTokenQuota() int {
-	quota, err := common.WalletQuotaFromDecimalStrict(
-		decimal.NewFromInt(1_000_000_000).Mul(decimal.NewFromFloat(common.QuotaPerUnit)),
-	)
-	if err != nil {
-		return common.MaxWalletQuota
-	}
-	return quota
+func maxTokenQuota() float64 {
+	return common.MaxWalletQuota
 }
 
 func buildMaskedTokenResponse(token *model.Token) *tokenResponse {
@@ -219,11 +212,15 @@ func GetTokenStatus(c *gin.Context) {
 	if expiredAt == -1 {
 		expiredAt = 0
 	}
+	totalAvailable := token.RemainQuota
+	if token.UnlimitedQuota {
+		totalAvailable = common.UnlimitedQuotaAmount
+	}
 	c.JSON(http.StatusOK, gin.H{
 		"object":          "credit_summary",
-		"total_granted":   token.RemainQuota,
+		"total_granted":   totalAvailable,
 		"total_used":      0, // not supported currently
-		"total_available": token.RemainQuota,
+		"total_available": totalAvailable,
 		"expires_at":      expiredAt * 1000,
 	})
 }
@@ -260,12 +257,16 @@ func GetTokenUsage(c *gin.Context) {
 		expiredAt = 0
 	}
 
+	totalAvailable := token.RemainQuota
+	if token.UnlimitedQuota {
+		totalAvailable = common.UnlimitedQuotaAmount
+	}
 	data := gin.H{
 		"object":               "token_usage",
 		"name":                 token.Name,
 		"total_granted":        token.RemainQuota + token.UsedQuota,
 		"total_used":           token.UsedQuota,
-		"total_available":      token.RemainQuota,
+		"total_available":      totalAvailable,
 		"unlimited_quota":      token.UnlimitedQuota,
 		"model_limits":         token.GetModelLimitsMap(),
 		"model_limits_enabled": token.ModelLimitsEnabled,
@@ -274,7 +275,7 @@ func GetTokenUsage(c *gin.Context) {
 	// 用户额度只在令牌允许时返回；IP 白名单已由 TokenAuthReadOnly 检查。
 	if token.AllowUserQuotaQuery {
 		userQuota, err := model.GetUserQuota(token.UserId, false)
-		var userUsedQuota int
+		var userUsedQuota float64
 		if err == nil {
 			userUsedQuota, err = model.GetUserUsedQuota(token.UserId)
 		}

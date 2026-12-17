@@ -122,9 +122,9 @@ func logHelper(ctx context.Context, level string, msg string) {
 }
 
 // LogQuota formats a quota for a server log line.
-func LogQuota(quota int) string {
+func LogQuota(quota float64) string {
 	// 新逻辑：根据额度展示类型输出
-	q := float64(quota)
+	q := quota
 	switch operation_setting.GetQuotaDisplayType() {
 	case operation_setting.QuotaDisplayTypeCNY:
 		usd := q / common.QuotaPerUnit
@@ -143,14 +143,14 @@ func LogQuota(quota int) string {
 		v := usd * rate
 		return common.LogText("%s%.6f quota", symbol, v)
 	case operation_setting.QuotaDisplayTypeTokens:
-		return common.LogText("%d quota points", quota)
+		return common.LogText("%g quota points", quota)
 	default: // USD
 		return common.LogText("＄%.6f quota", q/common.QuotaPerUnit)
 	}
 }
 
-func FormatQuota(quota int) string {
-	q := float64(quota)
+func FormatQuota(quota float64) string {
+	q := quota
 	switch operation_setting.GetQuotaDisplayType() {
 	case operation_setting.QuotaDisplayTypeCNY:
 		usd := q / common.QuotaPerUnit
@@ -169,7 +169,7 @@ func FormatQuota(quota int) string {
 		v := usd * rate
 		return fmt.Sprintf("%s%.6f", symbol, v)
 	case operation_setting.QuotaDisplayTypeTokens:
-		return fmt.Sprintf("%d", quota)
+		return fmt.Sprintf("%g", quota)
 	default:
 		return fmt.Sprintf("＄%.6f", q/common.QuotaPerUnit)
 	}

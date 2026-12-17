@@ -18,11 +18,11 @@ var (
 type UserQuotaAdjustment struct {
 	UserID   int
 	Username string
-	Before   int
-	After    int
+	Before   float64
+	After    float64
 }
 
-func AdjustUserQuota(userID, operatorRole int, mode string, value int) (*UserQuotaAdjustment, error) {
+func AdjustUserQuota(userID, operatorRole int, mode string, value float64) (*UserQuotaAdjustment, error) {
 	if userID <= 0 || (mode != "add" && mode != "subtract" && mode != "override") {
 		return nil, ErrInvalidUserQuotaAdjustment
 	}
@@ -45,12 +45,12 @@ func AdjustUserQuota(userID, operatorRole int, mode string, value int) (*UserQuo
 		if user.Quota > common.MaxWalletQuota || user.Quota < -common.MaxWalletQuota {
 			return ErrWalletQuotaLimitExceeded
 		}
-		quota := decimal.NewFromInt(int64(value))
+		quota := decimal.NewFromFloat(value)
 		switch mode {
 		case "add":
-			quota = decimal.NewFromInt(int64(user.Quota)).Add(quota)
+			quota = decimal.NewFromFloat(user.Quota).Add(quota)
 		case "subtract":
-			quota = decimal.NewFromInt(int64(user.Quota)).Sub(quota)
+			quota = decimal.NewFromFloat(user.Quota).Sub(quota)
 		}
 		after, err := common.WalletQuotaFromDecimalStrict(quota)
 		if err != nil {
@@ -76,7 +76,7 @@ func AdjustUserQuota(userID, operatorRole int, mode string, value int) (*UserQuo
 
 	// Apply only the committed difference, preserving outstanding reservations.
 	// Both balances are bounded above, so their difference fits in int64.
-	delta := int64(adjustment.After) - int64(adjustment.Before)
+	delta := adjustment.After - adjustment.Before
 	if delta != 0 {
 		if err := cacheIncrUserQuota(userID, delta); err != nil {
 			common.SysError(common.LogText("failed to sync manual quota adjustment for user %d: %s", userID, err))

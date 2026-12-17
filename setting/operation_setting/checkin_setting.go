@@ -5,8 +5,8 @@ import "github.com/QuantumNous/new-api/setting/config"
 // CheckinSetting 签到功能配置
 type CheckinSetting struct {
 	Enabled  bool `json:"enabled"`   // 是否启用签到功能
-	MinQuota int  `json:"min_quota"` // 签到最小额度奖励
-	MaxQuota int  `json:"max_quota"` // 签到最大额度奖励
+	MinQuota float64 `json:"min_quota"` // 签到最小额度奖励
+	MaxQuota float64 `json:"max_quota"` // 签到最大额度奖励
 }
 
 // 默认配置
@@ -32,6 +32,6 @@ func IsCheckinEnabled() bool {
 }
 
 // GetCheckinQuotaRange 获取签到额度范围
-func GetCheckinQuotaRange() (min, max int) {
+func GetCheckinQuotaRange() (min, max float64) {
 	return checkinSetting.MinQuota, checkinSetting.MaxQuota
 }
